@@ -149,6 +149,16 @@ is absent. The dedicated server was started with none of the optional mods prese
   backpacks.
 - 2026-11-30: branch `26.1-fabric-fixes`: PORT TODOs resolved (see TODO): `LivingEntityEquipmentWrapper` and horse inventories in
   `Capabilities.Item.ENTITY`, magnet persistent data flags and `take`/`onItemPickup`, feeding via `ItemStack#finishUsingItem`.
+- 2026-11-30: server-side checks on the dedicated test server (see `port-testing/sophisticated-backpacks.md`) found two bugs, both fixed:
+  1. `RecipeHelper.setLevel` picked the cache by the calling thread (`ServerLifecycleHooks.isServerThread`), but the server
+     levels load before `SERVER_STARTING` registers the server, so the server level went into the client cache and every
+     recipe lookup on a dedicated server (compacting, cooking inputs, crafting and stonecutter recipes, `getPropertySet`)
+     found nothing. The cache is now picked by `Level#isClientSide` and the `ServerLevelEvents.LOAD` handler sets the server first.
+  2. `ItemAccess.forStack` (`StackItemAccess`) changed a private copy of the stack, not the stack: the cooking inventory and
+     the battery slots (item handlers in the upgrade stack, `ItemAccessItemHandler`) lost every change made through the
+     handler, so the auto smelting / smoking / blasting upgrades pushed their output into the backpack again and again
+     (unlimited items). `StackItemAccess` now changes count and components of the given stack in place with a snapshot
+     journal (the item never changes; an emptied stack takes the same item again).
 - Not done in this pass: no client was started (screens, key mappings, fluid and particle rendering, the client mixin
   `MixinAbstractContainerScreen` and `MixinParrot` are unverified at runtime), no game test with JEI, REI, Create or
   the other optional mods installed.
