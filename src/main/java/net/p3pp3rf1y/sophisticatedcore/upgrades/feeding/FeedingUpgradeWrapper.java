@@ -97,7 +97,7 @@ public class FeedingUpgradeWrapper extends UpgradeWrapperBase<FeedingUpgradeWrap
 				stack.shrink(1);
 				inventory.setStackInSlot(slot, stack);
 
-				ItemStack resultItem = singleItemCopy.getItem().finishUsingItem(singleItemCopy, level, player); // PORT NOTE: NeoForge fires LivingEntityUseItemEvent.Finish here, which has no Fabric equivalent
+				ItemStack resultItem = singleItemCopy.getItem().finishUsingItem(singleItemCopy, level, player); // PORT TODO: NeoForge fires LivingEntityUseItemEvent.Finish here, which has no Fabric equivalent
 				if (!resultItem.isEmpty()) {
 					int inserted = InventoryHelper.insert(inventory, ItemResource.of(resultItem), resultItem.getCount());
 					if (inserted < resultItem.getCount()) {

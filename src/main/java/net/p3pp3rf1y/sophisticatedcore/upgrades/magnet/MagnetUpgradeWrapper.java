@@ -216,7 +216,7 @@ public class MagnetUpgradeWrapper extends UpgradeWrapperBase<MagnetUpgradeWrappe
 			return true;
 		}
 
-		// Fabric has no entity persistent data (NeoForge getPersistentData), the flags are read from the entity tags (the /tag command) instead
+		// PORT TODO: Fabric has no entity persistent data (NeoForge getPersistentData), the flags are read from the entity tags (the /tag command) instead
 		Set<String> data = pickedUpEntity.entityTags();
 		return entity instanceof Player
 				? data.contains(PREVENT_REMOTE_MOVEMENT)
@@ -239,7 +239,7 @@ public class MagnetUpgradeWrapper extends UpgradeWrapperBase<MagnetUpgradeWrappe
 		}
 		itemEntity.setItem(resource.toStack(originalStack.getCount() - pickedUpCount));
 		if (player != null) {
-			// PORT NOTE: NeoForge fires ItemEntityPickupEvent.Post here, which has no Fabric equivalent
+			// PORT TODO: NeoForge fires ItemEntityPickupEvent.Post here, which has no Fabric equivalent
 			player.awardStat(Stats.ITEM_PICKED_UP.get(item), pickedUpCount);
 		}
 		if (itemEntity.getItem().isEmpty()) {

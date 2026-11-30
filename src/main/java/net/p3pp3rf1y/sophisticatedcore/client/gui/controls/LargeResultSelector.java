@@ -283,7 +283,7 @@ public class LargeResultSelector extends CompositeWidgetBase<WidgetBase> {
 	}
 
 	private void extractTooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
-		// PORT NOTE: NeoForge IClientItemExtensions custom tooltip fonts have no Fabric equivalent, the default font is used
+		// PORT TODO: NeoForge IClientItemExtensions custom tooltip fonts have no Fabric equivalent, the default font is used
 		guiGraphics.setComponentTooltipForNextFrame(this.font, Screen.getTooltipFromItem(minecraft, itemStack), mouseX, mouseY);
 	}
 

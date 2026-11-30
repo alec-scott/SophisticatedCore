@@ -53,7 +53,7 @@ public class CookingLogicContainer<T extends AbstractCookingRecipe> {
 					supplyCoookingLogic.get().awardUsedRecipesAndPopExperience(serverplayer);
 				}
 
-				// PORT NOTE: NeoForge fires PlayerEvent.ItemSmeltedEvent here, which has no Fabric equivalent
+				// PORT TODO: NeoForge fires PlayerEvent.ItemSmeltedEvent here, which has no Fabric equivalent
 				removeCount = 0;
 			}
 		});

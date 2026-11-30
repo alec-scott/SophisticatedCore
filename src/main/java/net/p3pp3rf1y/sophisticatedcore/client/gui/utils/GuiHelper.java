@@ -311,7 +311,7 @@ public class GuiHelper {
 		List<Either<FormattedText, TooltipComponent>> elements = textElements.stream()
 				.map((Function<FormattedText, Either<FormattedText, TooltipComponent>>) Either::left).collect(Collectors.toCollection(ArrayList::new));
 
-		// NeoForge RenderTooltipEvent.GatherComponents has no Fabric equivalent, so it is not fired
+		// PORT TODO: NeoForge RenderTooltipEvent.GatherComponents has no Fabric equivalent, so other mods cannot change these tooltip components
 		// text wrapping
 		int tooltipTextWidth = elements.stream().mapToInt(either -> either.map(font::width, component -> 0)).max().orElse(0);
 
