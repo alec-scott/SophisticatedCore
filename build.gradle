@@ -43,7 +43,6 @@ sourceSets {
             // Compat packages are enabled one by one while porting (see PORTING-26.1.md)
             ext.disabledCompats = ['accessories', 'chipped', 'ftbchunks', 'inventorysorter', 'reliquary', 'sawmill']
             disabledCompats.each { exclude "net/p3pp3rf1y/sophisticatedcore/compat/$it/**" }
-            exclude 'net/p3pp3rf1y/sophisticatedcore/mixin/create/**'
         }
     }
 }
