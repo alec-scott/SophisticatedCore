@@ -41,7 +41,7 @@ sourceSets {
             // Datagen is not run on Fabric; the committed src/generated/resources are used. See PORTING-26.1.md.
             exclude 'net/p3pp3rf1y/sophisticatedcore/data/**'
             // Compat packages are enabled one by one while porting (see PORTING-26.1.md)
-            ext.disabledCompats = ['accessories', 'chipped', 'ftbchunks', 'inventorysorter', 'reliquary', 'sawmill']
+            ext.disabledCompats = ['accessories', 'chipped', 'ftbchunks', 'inventorysorter', 'reliquary']
             disabledCompats.each { exclude "net/p3pp3rf1y/sophisticatedcore/compat/$it/**" }
         }
     }
@@ -73,6 +73,8 @@ dependencies {
     compileOnly "maven.modrinth:crafting-tweaks:${crafting_tweaks_version}"
     compileOnly "maven.modrinth:balm:${balm_version}"
     compileOnly "maven.modrinth:trashslot:${trash_slot_version}"
+    compileOnly "maven.modrinth:universal-sawmill:${sawmill_version}"
+    compileOnly "maven.modrinth:moonlight:${moonlight_version}"
 
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 }

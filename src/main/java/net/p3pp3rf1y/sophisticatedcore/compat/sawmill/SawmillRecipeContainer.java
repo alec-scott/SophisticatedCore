@@ -4,6 +4,7 @@ import net.mehvahdjukaar.sawmill.RecipeSorter;
 import net.mehvahdjukaar.sawmill.SawmillMod;
 import net.mehvahdjukaar.sawmill.WoodcuttingEntry;
 import net.mehvahdjukaar.sawmill.WoodcuttingRecipe;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -13,7 +14,10 @@ import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.IServerUpdater;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.blockconverter.BlockConverterRecipeContainer;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 public class SawmillRecipeContainer
@@ -34,8 +38,10 @@ public class SawmillRecipeContainer
 	@Override
 	protected List<RecipeHolder<WoodcuttingRecipe>> filterAndSortRecipes(List<RecipeHolder<WoodcuttingRecipe>> recipes) {
 		recipes.removeIf(r -> r.value().result.is(SawmillMod.BLACKLIST));
+		Map<Identifier, RecipeHolder<WoodcuttingRecipe>> recipesById = new HashMap<>();
+		recipes.forEach(recipe -> recipesById.put(recipe.id().identifier(), recipe));
 		recipes = RecipeSorter.sorted(recipes.stream().map(WoodcuttingEntry::of).toList(), level.registryAccess()).stream()
-				.map(entry -> entry.recipe().orElseThrow()).toList();
+				.map(entry -> recipesById.get(entry.id())).filter(Objects::nonNull).toList();
 		recipes = recipes.subList(0, Math.min(recipes.size(), 255));
 		this.maxInputCount = recipes.stream().mapToInt(r -> r.value().getInputCount()).max().orElse(0);
 		return recipes;
