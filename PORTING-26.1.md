@@ -128,7 +128,7 @@ is absent. The dedicated server was started with none of the optional mods prese
 | FTB Chunks | no Fabric 26.1.2 build found (not on Modrinth, no public maven checked); package excluded |
 | Inventory Sorter | no Fabric 26.1.2 build found (not on Modrinth); package excluded |
 | Reliquary | no Fabric 26.1.2 build (Modrinth lists none); package excluded |
-| Sawmill | no Fabric 26.1.2 build found (not on Modrinth); package excluded |
+| Sawmill | ported against Universal Sawmill 26.1.2-1.9.4 (Fabric, mod id `sawmill`, needs Moonlight; found under the project `universal-sawmill`); `WoodcuttingEntry` no longer carries the recipe, the sorted entries are mapped back by id. The upgrade item and its container are registered by Sophisticated Backpacks. Compiles, boots with Sawmill, GUI not run |
 
 `src/disabledcompats` is untouched.
 
@@ -179,3 +179,16 @@ is absent. The dedicated server was started with none of the optional mods prese
   `FabricDataGenerator` (the recipe builders in `crafting` already compile against vanilla `RecipeOutput`).
 - `src/test` needs a Fabric test setup (JUnit and Mockito plus the port layer instead of NeoForge types).
 - REI compat is the least certain part (upstream was unfinished); see the table.
+
+## Changes made while porting Sophisticated Backpacks
+
+- `port.registry.DeferredRegister`: `createEntities` / `registerEntityType`, `getEntries`.
+- `FluidUtil.interactWithFluidHandler`, `FluidUtil.triggerSoundAndGameEvent`; `ItemResource#is(TagKey)` and `#test(Predicate)`.
+- `ContextKeyMapping#consumeContextClick`: vanilla counts the clicks of a mapping regardless of its context and modifier.
+- `CompatRegistry.initCompats()` can be called by every mod that registers compats; compats that were initialized are skipped.
+- `sophisticatedcore.mixins.json` did not list `MixinResultSlot` (item crafted event) and the client `MixinAbstractContainerScreen`
+  (container screen foreground event); both are listed now.
+- `DeferredServerTasks`: Fabric fires `BLOCK_ENTITY_LOAD` while the chunk is loading, so the controller `onLoad` (it asks for
+  other blocks) runs at the end of the tick; `onChunkUnloaded` is called from `ServerChunkEvents.CHUNK_UNLOAD` because
+  `BLOCK_ENTITY_UNLOAD` also fires for removed block entities.
+- The Sawmill compat package is enabled (see the compat table).
