@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidStackTemplate;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.cooking.CookingUpgradeClientData;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.jukebox.JukeboxUpgradeClientData;

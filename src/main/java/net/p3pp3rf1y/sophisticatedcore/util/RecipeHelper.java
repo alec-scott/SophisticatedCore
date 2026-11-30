@@ -18,9 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.Level;
-import net.neoforged.fml.util.thread.SidedThreadGroups;
-import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.p3pp3rf1y.sophisticatedcore.port.server.ServerLifecycleHooks;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.crafting.CustomShapelessRecipe;
 import org.jspecify.annotations.Nullable;
@@ -63,7 +61,7 @@ public class RecipeHelper {
 	}
 
 	private static RecipeCache getCache() {
-		if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER) {
+		if (ServerLifecycleHooks.isServerThread()) {
 			if (serverCache == null) {
 				serverCache = new RecipeCache();
 			}
@@ -77,7 +75,7 @@ public class RecipeHelper {
 	}
 
 	private static <T> T getFromCache(Function<RecipeCache, T> getter, T defaultValue) {
-		if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER) {
+		if (ServerLifecycleHooks.isServerThread()) {
 			return serverCache == null ? defaultValue : getter.apply(serverCache);
 		} else {
 			return clientCache == null ? defaultValue : getter.apply(clientCache);
@@ -88,21 +86,33 @@ public class RecipeHelper {
 		runOnCache(cache -> cache.addRecipeChangeListener(runnable));
 	}
 
-	@SuppressWarnings("unused") // event parameter used to identify which event this listener is for
-	public static void onRecipesUpdated(RecipesReceivedEvent event) {
+	/** Client: recipes were received from the server (NeoForge RecipesReceivedEvent). */
+	public static void onRecipesUpdated() {
 		runOnCache(cache -> {
 			cache.clearCache();
 			cache.recipeChangeListeners.notifyAllListeners();
 		});
 	}
 
-	@SuppressWarnings("unused") // event parameter used to identify which event this listener is for
-	public static void onDataPackSync(OnDatapackSyncEvent event) {
+	/** Server: data packs were synced to players (NeoForge OnDatapackSyncEvent). */
+	public static void onDataPackSync() {
 		runOnCache(cache -> {
 			cache.clearCache();
 			cache.recipeChangeListeners.notifyAllListeners();
 		});
-		event.sendRecipes(RecipeType.CRAFTING, RecipeType.STONECUTTING);
+	}
+
+	/**
+	 * Equivalent of OnDatapackSyncEvent#sendRecipes(CRAFTING, STONECUTTING): Fabric syncs recipes by serializer, so the
+	 * serializers of all crafting and stonecutting recipes are marked for synchronization.
+	 */
+	public static void markRecipesForSync(net.minecraft.server.MinecraftServer server) {
+		for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
+			RecipeType<?> type = holder.value().getType();
+			if (type == RecipeType.CRAFTING || type == RecipeType.STONECUTTING) {
+				net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(holder.value().getSerializer());
+			}
+		}
 	}
 
 	private static Optional<Level> getLevel() {

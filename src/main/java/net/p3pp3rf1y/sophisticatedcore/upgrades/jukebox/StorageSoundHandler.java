@@ -54,9 +54,9 @@ public class StorageSoundHandler {
 		});
 	}
 
-	public static void tick(LevelTickEvent.Post event) {
-		if (!storageSounds.isEmpty() && lastPlaybackChecked < event.getLevel().getGameTime() - SOUND_STOP_CHECK_INTERVAL) {
-			lastPlaybackChecked = event.getLevel().getGameTime();
+	public static void tick(net.minecraft.client.multiplayer.ClientLevel level) {
+		if (!storageSounds.isEmpty() && lastPlaybackChecked < level.getGameTime() - SOUND_STOP_CHECK_INTERVAL) {
+			lastPlaybackChecked = level.getGameTime();
 			storageSounds.entrySet().removeIf(entry -> !Minecraft.getInstance().getSoundManager().isActive(entry.getValue()));
 		}
 	}
@@ -126,8 +126,7 @@ public class StorageSoundHandler {
 		}
 	}
 
-	@SuppressWarnings({"unused", "java:S1172"}) // needs to be here for addListener to recognize which event this method should be subscribed to
-	public static void onWorldUnload(LevelEvent.Unload evt) {
+	public static void onWorldUnload() {
 		storageSounds.clear();
 		lastPlaybackChecked = 0;
 	}

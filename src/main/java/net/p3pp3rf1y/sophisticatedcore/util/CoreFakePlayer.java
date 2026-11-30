@@ -27,10 +27,8 @@ public class CoreFakePlayer extends FakePlayer {
 		return fakePlayers.computeIfAbsent(level, CoreFakePlayer::new);
 	}
 
-	public static void onDimensionUnload(LevelEvent.Unload event) {
-		if (event.getLevel() instanceof ServerLevel level) {
-			fakePlayers.remove(level);
-		}
+	public static void onDimensionUnload(ServerLevel level) {
+		fakePlayers.remove(level);
 	}
 
 	private CoreFakePlayer(ServerLevel level) {

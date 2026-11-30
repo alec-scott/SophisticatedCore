@@ -2,7 +2,6 @@ package net.p3pp3rf1y.sophisticatedcore.init;
 
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.Registries;
-import net.neoforged.bus.api.IEventBus;
 import net.p3pp3rf1y.sophisticatedcore.port.registry.DeferredRegister;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.jukebox.JukeboxUpgradeNoteParticleData;
@@ -17,8 +16,8 @@ public class ModParticles {
 
 	public static final Supplier<JukeboxUpgradeNoteParticleData> JUKEBOX_NOTE = PARTICLES.register("jukebox_note", JukeboxUpgradeNoteParticleData::new);
 
-	public static void registerParticles(IEventBus modBus) {
-		PARTICLES.register(modBus);
+	public static void registerParticles() {
+		// touching this class registers the particle types
 	}
 
 }

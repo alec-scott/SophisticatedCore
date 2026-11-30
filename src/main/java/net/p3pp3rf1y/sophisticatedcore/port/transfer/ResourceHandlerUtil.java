@@ -26,6 +26,10 @@ public final class ResourceHandlerUtil {
    }
 
    public static <T extends Resource> boolean isFull(ResourceHandler<T> handler) {
+      if (handler instanceof net.p3pp3rf1y.sophisticatedcore.inventory.IInsertBlockOverride insertBlockOverride) {
+         return insertBlockOverride.isInsertBlocked();
+      }
+
       for (int i = 0; i < handler.size(); i++) {
          T resource = handler.getResource(i);
          if (handler.getAmountAsLong(i) < handler.getCapacityAsLong(i, resource)) {

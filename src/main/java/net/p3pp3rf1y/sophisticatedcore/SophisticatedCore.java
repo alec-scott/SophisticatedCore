@@ -1,99 +1,81 @@
 package net.p3pp3rf1y.sophisticatedcore;
 
+import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLConstructModEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.p3pp3rf1y.sophisticatedcore.client.ClientEventHandler;
 import net.p3pp3rf1y.sophisticatedcore.common.CommonEventHandler;
 import net.p3pp3rf1y.sophisticatedcore.compat.CompatRegistry;
-import net.p3pp3rf1y.sophisticatedcore.data.DataGenerators;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCompat;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
 import net.p3pp3rf1y.sophisticatedcore.init.ModItems;
 import net.p3pp3rf1y.sophisticatedcore.inventory.StorageWrapperRepository;
+import net.p3pp3rf1y.sophisticatedcore.port.server.ServerLifecycleHooks;
 import net.p3pp3rf1y.sophisticatedcore.settings.DatapackSettingsTemplateManager;
 import net.p3pp3rf1y.sophisticatedcore.util.RecipeHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(SophisticatedCore.MOD_ID)
-public class SophisticatedCore {
+/** Common entrypoint (the NeoForge @Mod constructor and its mod bus / game bus listeners). */
+public class SophisticatedCore implements ModInitializer {
 	public static final String MOD_ID = "sophisticatedcore";
 	public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
 	private static String networkProtocolVersion;
 	public final CommonEventHandler commonEventHandler = new CommonEventHandler();
 
-	@SuppressWarnings("java:S1118") // needs to be public for mod to work
-	public SophisticatedCore(IEventBus modBus, Dist dist, ModContainer container) {
-		networkProtocolVersion = container.getModInfo().getVersion().toString();
-		container.registerConfig(ModConfig.Type.COMMON, Config.COMMON_SPEC);
-		container.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
-		if (dist == Dist.CLIENT && !ModList.get().isLoaded("configured")) {
-			container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-		}
-		commonEventHandler.registerHandlers(modBus);
+	@Override
+	public void onInitialize() {
+		networkProtocolVersion = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString();
+		ConfigRegistry.INSTANCE.register(MOD_ID, ModConfig.Type.COMMON, Config.COMMON_SPEC);
+		ConfigRegistry.INSTANCE.register(MOD_ID, ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
+		// the config screen is registered by SophisticatedCoreClient
+		commonEventHandler.registerHandlers();
 		ModCompat.register();
-		if (dist == Dist.CLIENT) {
-			ClientEventHandler.registerHandlers(modBus);
-		}
-		Config.COMMON.initListeners(modBus);
-		ModCoreDataComponents.register(modBus);
-		ModItems.register(modBus);
-		modBus.addListener((FMLConstructModEvent event) -> construct(event, modBus));
-		modBus.addListener(SophisticatedCore::setup);
-		modBus.addListener(DataGenerators::gatherData);
+		Config.COMMON.initListeners();
+		ModCoreDataComponents.register();
+		ModItems.register();
 
-		IEventBus eventBus = NeoForge.EVENT_BUS;
-		eventBus.addListener(SophisticatedCore::levelLoaded);
-		eventBus.addListener(SophisticatedCore::serverStarted);
-		eventBus.addListener(SophisticatedCore::serverStopped);
-		eventBus.addListener(SophisticatedCore::onResourceReload);
+		// FMLConstructModEvent (enqueued work) and FMLCommonSetupEvent
+		CompatRegistry.initCompats();
+		CompatRegistry.setupCompats();
+
+		ServerLevelEvents.LOAD.register((server, level) -> levelLoaded(level));
+		ServerLifecycleEvents.SERVER_STARTING.register(ServerLifecycleHooks::setCurrentServer);
+		ServerLifecycleEvents.SERVER_STARTED.register(SophisticatedCore::serverStarted);
+		ServerLifecycleEvents.SERVER_STOPPED.register(SophisticatedCore::serverStopped);
+		onResourceReload();
 	}
 
-	private static void levelLoaded(LevelEvent.Load event) {
-		if (event.getLevel() instanceof Level level && (level.isClientSide() || level.dimension().equals(Level.OVERWORLD))) {
+	/** Also called for the client level by SophisticatedCoreClient. */
+	public static void levelLoaded(Level level) {
+		if (level.isClientSide() || level.dimension().equals(Level.OVERWORLD)) {
 			RecipeHelper.setLevel(level);
 		}
 	}
 
-	private static void serverStarted(ServerStartedEvent event) {
-		ServerLevel world = event.getServer().getLevel(Level.OVERWORLD);
+	private static void serverStarted(net.minecraft.server.MinecraftServer server) {
+		ServerLevel world = server.getLevel(Level.OVERWORLD);
 		if (world != null) {
 			StorageWrapperRepository.clearCache();
 			Config.COMMON.saveIfChanged();
 		}
 	}
 
-	private static void serverStopped(ServerStoppedEvent event) {
+	private static void serverStopped(net.minecraft.server.MinecraftServer server) {
 		StorageWrapperRepository.clearCache();
 		RecipeHelper.clearListeners();
+		ServerLifecycleHooks.setCurrentServer(null);
 	}
 
-	private static void construct(FMLConstructModEvent event, IEventBus modBus) {
-		event.enqueueWork(() -> CompatRegistry.initCompats(modBus));
-	}
-
-	private static void setup(FMLCommonSetupEvent event) {
-		event.enqueueWork(CompatRegistry::setupCompats);
-	}
-
-	private static void onResourceReload(AddServerReloadListenersEvent event) {
-		event.addListener(DatapackSettingsTemplateManager.Loader.KEY, DatapackSettingsTemplateManager.Loader.INSTANCE);
+	private static void onResourceReload() {
+		ResourceLoader.get(net.minecraft.server.packs.PackType.SERVER_DATA).registerReloadListener(DatapackSettingsTemplateManager.Loader.KEY,
+				DatapackSettingsTemplateManager.Loader.INSTANCE);
 	}
 
 	public static Identifier getIdentifier(String regName) {

@@ -4,7 +4,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.fml.util.thread.SidedThreadGroups;
+import net.p3pp3rf1y.sophisticatedcore.port.server.ServerLifecycleHooks;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
 import net.p3pp3rf1y.sophisticatedcore.inventory.InventoryHandler;
 import net.p3pp3rf1y.sophisticatedcore.renderdata.DisplaySide;
@@ -272,7 +272,7 @@ public class ItemDisplaySettingsCategory implements ISettingsCategory<ItemDispla
 	}
 
 	public void itemChanged(int changedSlotIndex) {
-		if (Thread.currentThread().getThreadGroup() != SidedThreadGroups.SERVER || !data.slotIndexes().contains(changedSlotIndex)) {
+		if (!ServerLifecycleHooks.isServerThread() || !data.slotIndexes().contains(changedSlotIndex)) {
 			return;
 		}
 
@@ -285,7 +285,7 @@ public class ItemDisplaySettingsCategory implements ISettingsCategory<ItemDispla
 	}
 
 	public void itemsChanged() {
-		if (Thread.currentThread().getThreadGroup() != SidedThreadGroups.SERVER) {
+		if (!ServerLifecycleHooks.isServerThread()) {
 			return;
 		}
 

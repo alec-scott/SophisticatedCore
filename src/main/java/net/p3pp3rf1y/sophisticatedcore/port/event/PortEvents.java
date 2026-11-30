@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 /** Events NeoForge has but Fabric API does not; fired from the mixins in the port.mixin package. */
@@ -52,6 +54,13 @@ public final class PortEvents {
    public static final Event<ContainerOpen> CONTAINER_OPEN = EventFactory.createArrayBacked(ContainerOpen.class, listeners -> (player, menu) -> {
       for (ContainerOpen listener : listeners) {
          listener.onOpen(player, menu);
+      }
+   });
+
+   /** NeoForge PlayerEvent.ItemCraftedEvent: end of ResultSlot.checkTakeAchievements. */
+   public static final Event<ItemCrafted> ITEM_CRAFTED = EventFactory.createArrayBacked(ItemCrafted.class, listeners -> (player, crafting, craftMatrix) -> {
+      for (ItemCrafted listener : listeners) {
+         listener.onCrafted(player, crafting, craftMatrix);
       }
    });
 }

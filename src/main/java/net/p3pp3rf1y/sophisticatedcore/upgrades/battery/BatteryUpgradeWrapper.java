@@ -180,7 +180,7 @@ public class BatteryUpgradeWrapper extends UpgradeWrapperBase<BatteryUpgradeWrap
 		private final ItemStack upgrade;
 
 		public BatteryComponentItemHandler(ItemStack upgrade) {
-			super(ItemAccess.forStack(upgrade), ModCoreDataComponents.LENIENT_CONTAINER.get(), 2);
+			super(ItemAccess.forStack(upgrade), ModCoreDataComponents.LENIENT_CONTAINER, 2);
 			this.upgrade = upgrade;
 		}
 

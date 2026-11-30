@@ -9,8 +9,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.storage.SavedDataStorage;
-import net.neoforged.fml.util.thread.SidedThreadGroups;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.p3pp3rf1y.sophisticatedcore.port.server.ServerLifecycleHooks;
+import net.p3pp3rf1y.sophisticatedcore.port.server.ServerLifecycleHooks;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.util.CodecHelper;
 
@@ -43,7 +43,7 @@ public final class PlayerMainSettingsSavedData extends SavedData {
 	}
 
 	public static PlayerMainSettingsSavedData get() {
-		if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER) {
+		if (ServerLifecycleHooks.isServerThread()) {
 			MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
 			if (server != null) {
 				ServerLevel overworld = server.getLevel(Level.OVERWORLD);

@@ -450,7 +450,7 @@ public class CookingLogic<T extends AbstractCookingRecipe> {
 
 	public class CookingComponentItemHandler extends ItemAccessItemHandler {
 		public CookingComponentItemHandler() {
-			super(ItemAccess.forStack(CookingLogic.this.upgrade), ModCoreDataComponents.COOKING_INVENTORY.get(), 3);
+			super(ItemAccess.forStack(CookingLogic.this.upgrade), ModCoreDataComponents.COOKING_INVENTORY, 3);
 		}
 
 		@Override
@@ -507,7 +507,7 @@ public class CookingLogic<T extends AbstractCookingRecipe> {
 		}
 
 		private ItemContainerContents getContentsFromStack() {
-			return CookingLogic.this.upgrade.getOrDefault(ModCoreDataComponents.COOKING_INVENTORY.get(), ItemContainerContents.EMPTY);
+			return CookingLogic.this.upgrade.getOrDefault(ModCoreDataComponents.COOKING_INVENTORY, ItemContainerContents.EMPTY);
 		}
 	}
 }

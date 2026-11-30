@@ -23,7 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.p3pp3rf1y.sophisticatedcore.port.util.ObfuscationReflectionHelper;
 import net.p3pp3rf1y.sophisticatedcore.port.net.ClientPacketDistributor;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.p3pp3rf1y.sophisticatedcore.port.net.PacketDistributor;

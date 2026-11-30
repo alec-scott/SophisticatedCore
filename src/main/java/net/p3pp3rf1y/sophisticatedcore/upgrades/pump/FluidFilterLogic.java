@@ -3,7 +3,7 @@ package net.p3pp3rf1y.sophisticatedcore.upgrades.pump;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.p3pp3rf1y.sophisticatedcore.port.fluids.SimpleFluidContent;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.fluid.FluidResource;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
 

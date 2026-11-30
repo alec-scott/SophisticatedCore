@@ -3,8 +3,7 @@ package net.p3pp3rf1y.sophisticatedcore;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.event.config.ModConfigEvent;
+import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.SortButtonsPosition;
 import net.p3pp3rf1y.sophisticatedcore.util.RegistryHelper;
@@ -54,12 +53,11 @@ public class Config {
 		private boolean configChanged = false;
 		public final EnabledItems enabledItems;
 
-		public void initListeners(IEventBus modBus) {
-			modBus.addListener(this::onConfigReload);
+		public void initListeners() {
+			ModConfigEvents.reloading(SophisticatedCore.MOD_ID).register(this::onConfigReload);
 		}
 
-		@SuppressWarnings("unused") // need the Event parameter for forge reflection to understand what event this listens to
-		public void onConfigReload(ModConfigEvent.Reloading event) {
+		public void onConfigReload(net.neoforged.fml.config.ModConfig config) {
 			enabledItems.enabledMap.clear();
 		}
 

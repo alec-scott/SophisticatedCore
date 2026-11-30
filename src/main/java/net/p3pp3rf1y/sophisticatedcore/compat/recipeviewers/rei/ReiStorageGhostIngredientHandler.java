@@ -10,7 +10,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.p3pp3rf1y.sophisticatedcore.port.capabilities.Capabilities;
 import net.p3pp3rf1y.sophisticatedcore.port.net.ClientPacketDistributor;
 import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidType;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.access.ItemAccess;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.Position;

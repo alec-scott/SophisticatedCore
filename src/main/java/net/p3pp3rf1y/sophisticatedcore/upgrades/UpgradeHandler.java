@@ -3,7 +3,7 @@ package net.p3pp3rf1y.sophisticatedcore.upgrades;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
-import net.neoforged.fml.util.thread.SidedThreadGroups;
+import net.p3pp3rf1y.sophisticatedcore.port.server.ServerLifecycleHooks;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.IndexModifier;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemStacksResourceHandler;
@@ -48,7 +48,7 @@ public class UpgradeHandler extends ItemStacksResourceHandler implements ISlotSt
 		this.contentsSaveHandler = contentsSaveHandler;
 		this.onInvalidateUpgradeCaches = onInvalidateUpgradeCaches;
 		loadUpgradesFromData();
-		if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER && storageWrapper.getRenderDataHandler().getUpgradeItems().size() != size()) {
+		if (ServerLifecycleHooks.isServerThread() && storageWrapper.getRenderDataHandler().getUpgradeItems().size() != size()) {
 			setRenderUpgradeItems();
 		}
 	}
@@ -93,7 +93,7 @@ public class UpgradeHandler extends ItemStacksResourceHandler implements ISlotSt
 			return;
 		}
 
-		if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER && !currentStack.isEmpty()) {
+		if (ServerLifecycleHooks.isServerThread() && !currentStack.isEmpty()) {
 			onUpgradeAdded(slot);
 		}
 	}
@@ -200,7 +200,7 @@ public class UpgradeHandler extends ItemStacksResourceHandler implements ISlotSt
 		ItemStack originalStack = getStackInSlot(slot);
 		Objects.checkIndex(slot, size());
 
-		if (Thread.currentThread().getThreadGroup() == SidedThreadGroups.SERVER && !originalStack.isEmpty() && !runningOnBeforeRemovedOnSlots.contains(slot)) {
+		if (ServerLifecycleHooks.isServerThread() && !originalStack.isEmpty() && !runningOnBeforeRemovedOnSlots.contains(slot)) {
 			runningOnBeforeRemovedOnSlots.add(slot);
 			if (!ItemStack.isSameItemSameComponents(originalStack, stack)) {
 				getSlotWrappers().get(slot).onBeforeRemoved();

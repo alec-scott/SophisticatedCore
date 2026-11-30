@@ -13,9 +13,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.fml.util.thread.SidedThreadGroups;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.p3pp3rf1y.sophisticatedcore.port.server.ServerLifecycleHooks;
+import net.p3pp3rf1y.sophisticatedcore.port.server.ServerLifecycleHooks;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -89,7 +90,7 @@ public class WorldHelper {
 	}
 
 	public static FuelValues getFuelValues() {
-		if (Thread.currentThread().getThreadGroup() != SidedThreadGroups.SERVER && FMLEnvironment.getDist().isClient()) {
+		if (!ServerLifecycleHooks.isServerThread() && (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT)) {
 			return ClientLevelHelper.getFuelValues();
 		}
 		MinecraftServer currentServer = ServerLifecycleHooks.getCurrentServer();

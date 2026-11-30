@@ -46,18 +46,14 @@ public class MagnetUpgradeWrapper extends UpgradeWrapperBase<MagnetUpgradeWrappe
 
 	private static long nextTickTime = Long.MIN_VALUE;
 
-	public static void globalPostTick(LevelTickEvent.Pre event) {
-		if (event.getLevel().isClientSide()) {
-			return;
-		}
-
-		long gameTime = event.getLevel().getGameTime();
+	public static void globalPostTick(ServerLevel level) {
+		long gameTime = level.getGameTime();
 		if (gameTime > nextTickTime) {
 			nextTickTime = gameTime + COOLDOWN_TICKS;
 		}
 	}
 
-	public static void onWorldUnload(LevelEvent.Unload evt) {
+	public static void onWorldUnload() {
 		nextTickTime = Long.MIN_VALUE;
 	}
 

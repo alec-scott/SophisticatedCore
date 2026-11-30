@@ -16,7 +16,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.p3pp3rf1y.sophisticatedcore.port.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidType;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandler;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.fluid.FluidResource;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.fluid.FluidUtil;

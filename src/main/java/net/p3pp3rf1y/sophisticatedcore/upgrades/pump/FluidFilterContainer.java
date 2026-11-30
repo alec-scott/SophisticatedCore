@@ -5,7 +5,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedcore.port.capabilities.Capabilities;
 import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidType;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.access.ItemAccess;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.fluid.FluidResource;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.IServerUpdater;

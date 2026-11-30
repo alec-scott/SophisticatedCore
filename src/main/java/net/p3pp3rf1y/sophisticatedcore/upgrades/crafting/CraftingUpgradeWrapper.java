@@ -22,7 +22,7 @@ public class CraftingUpgradeWrapper extends UpgradeWrapperBase<CraftingUpgradeWr
 			upgrade.set(ModCoreDataComponents.LENIENT_CONTAINER, upgrade.get(DataComponents.CONTAINER));
 		}
 		upgrade.remove(DataComponents.CONTAINER);
-		inventory = new ComponentItemStacksHandler(upgrade, ModCoreDataComponents.LENIENT_CONTAINER.get(), 9) {
+		inventory = new ComponentItemStacksHandler(upgrade, ModCoreDataComponents.LENIENT_CONTAINER, 9) {
 			@Override
 			protected void onContentsChanged(int index, ItemStack previousContents) {
 				super.onContentsChanged(index, previousContents);

@@ -2,10 +2,16 @@ package net.p3pp3rf1y.sophisticatedcore.common;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.p3pp3rf1y.sophisticatedcore.port.event.PortEvents;
 import net.p3pp3rf1y.sophisticatedcore.crafting.EnderLinkerClearRecipe;
 import net.p3pp3rf1y.sophisticatedcore.crafting.EnderLinkerEndpointRecipe;
 import net.p3pp3rf1y.sophisticatedcore.init.ModFluids;
@@ -20,50 +26,48 @@ import net.p3pp3rf1y.sophisticatedcore.util.CoreFakePlayer;
 import net.p3pp3rf1y.sophisticatedcore.util.RecipeHelper;
 
 public class CommonEventHandler {
-	public void registerHandlers(IEventBus modBus) {
-		ModFluids.registerHandlers(modBus);
-		ModParticles.registerParticles(modBus);
-		ModRecipes.registerHandlers(modBus);
-		modBus.addListener(ModPayloads::registerPayloads);
-		IEventBus eventBus = NeoForge.EVENT_BUS;
+	public void registerHandlers() {
+		ModFluids.register();
+		ModParticles.registerParticles();
+		ModRecipes.register();
+		ModPayloads.registerPayloads();
 
-		eventBus.addListener(CommonEventHandler::onTickEnd);
-		eventBus.addListener(RecipeHelper::onDataPackSync);
-		eventBus.addListener(RecipeHelper::onRecipesUpdated);
-		eventBus.addListener(ServerStorageSoundHandler::onWorldUnload);
-		eventBus.addListener(ServerStorageSoundHandler::tick);
-		eventBus.addListener(MagnetUpgradeWrapper::globalPostTick);
-		eventBus.addListener(MagnetUpgradeWrapper::onWorldUnload);
-		eventBus.addListener(CoreFakePlayer::onDimensionUnload);
-		eventBus.addListener(CommonEventHandler::onPlayerLoggedIn);
-		eventBus.addListener(CommonEventHandler::onPlayerLoggedOut);
-		eventBus.addListener(CommonEventHandler::onEnderLinkCrafted);
+		ServerTickEvents.END_SERVER_TICK.register(CommonEventHandler::onTickEnd);
+		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> RecipeHelper.onDataPackSync());
+		ServerLifecycleEvents.SERVER_STARTED.register(RecipeHelper::markRecipesForSync);
+		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> RecipeHelper.markRecipesForSync(server));
+		ServerLevelEvents.UNLOAD.register((server, level) -> ServerStorageSoundHandler.onWorldUnload(level));
+		ServerTickEvents.END_LEVEL_TICK.register(ServerStorageSoundHandler::tick);
+		ServerTickEvents.START_LEVEL_TICK.register(MagnetUpgradeWrapper::globalPostTick);
+		ServerLevelEvents.UNLOAD.register((server, level) -> MagnetUpgradeWrapper.onWorldUnload());
+		ServerLevelEvents.UNLOAD.register((server, level) -> CoreFakePlayer.onDimensionUnload(level));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onPlayerLoggedIn(handler.getPlayer()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> onPlayerLoggedOut(handler.getPlayer()));
+		PortEvents.ITEM_CRAFTED.register(CommonEventHandler::onEnderLinkCrafted);
 	}
 
-	private static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-		if (event.getEntity() instanceof ServerPlayer serverPlayer) {
-			RecentCraftedResultStorage.syncToPlayer(serverPlayer);
-		}
+	private static void onPlayerLoggedIn(ServerPlayer serverPlayer) {
+		RecentCraftedResultStorage.syncToPlayer(serverPlayer);
 	}
 
-	private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-		EnderLinkerEndpointRecipe.clearInFlightClaim(event.getEntity().getUUID());
+	private static void onPlayerLoggedOut(ServerPlayer player) {
+		EnderLinkerEndpointRecipe.clearInFlightClaim(player.getUUID());
 	}
 
-	private static void onEnderLinkCrafted(PlayerEvent.ItemCraftedEvent event) {
-		if (event.getEntity().level() instanceof ServerLevel level) {
-			EnderLinkerClearRecipe.clearPendingCraftClaim(level, event.getInventory());
-			EnderLinkerEndpointRecipe.issueCraftClaim(event.getEntity(), event.getCrafting());
-			if (EnderLinkerEndpointRecipe.completeCraft(level, event.getEntity(), event.getInventory(), event.getCrafting())) {
-				EnderLinkerEndpointRecipe.finalizeDeliveredCraftResult(level, event.getCrafting(), event.getEntity().getInventory(),
-						event.getEntity().containerMenu.getCarried());
+	private static void onEnderLinkCrafted(Player player, ItemStack crafting, Container craftMatrix) {
+		if (player.level() instanceof ServerLevel level) {
+			EnderLinkerClearRecipe.clearPendingCraftClaim(level, craftMatrix);
+			EnderLinkerEndpointRecipe.issueCraftClaim(player, crafting);
+			if (EnderLinkerEndpointRecipe.completeCraft(level, player, craftMatrix, crafting)) {
+				EnderLinkerEndpointRecipe.finalizeDeliveredCraftResult(level, crafting, player.getInventory(),
+						player.containerMenu.getCarried());
 			}
 		}
 	}
 
-	public static void onTickEnd(ServerTickEvent.Post event) {
+	public static void onTickEnd(MinecraftServer server) {
 		ItemStackKey.clearCache();
-		for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			EnderLinkerEndpointRecipe.finalizePendingCraftResult(player.level(), player.containerMenu.getCarried());
 		}
 		EnderLinkerEndpointRecipe.clearInFlightClaims();

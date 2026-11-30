@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.storage.ValueInput;
 import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.p3pp3rf1y.sophisticatedcore.port.fluids.SimpleFluidContent;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.renderdata.DisplaySide;
 import net.p3pp3rf1y.sophisticatedcore.settings.itemdisplay.ItemDisplaySettingsCategory;

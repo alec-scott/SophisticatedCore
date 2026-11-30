@@ -22,10 +22,7 @@ public class ServerStorageSoundHandler {
 	private static final Map<ResourceKey<Level>, Long> lastWorldCheck = new HashMap<>();
 	private static final Map<ResourceKey<Level>, Map<UUID, SoundInfo>> worldStorageSoundInfos = new HashMap<>();
 
-	public static void tick(LevelTickEvent.Post event) {
-		if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
-			return;
-		}
+	public static void tick(ServerLevel serverLevel) {
 
 		ResourceKey<Level> dim = serverLevel.dimension();
 		if (!worldStorageSoundInfos.containsKey(dim)) {
@@ -155,12 +152,7 @@ public class ServerStorageSoundHandler {
 		}
 	}
 
-	@SuppressWarnings({"unused", "java:S1172"}) // needs to be here for addListener to recognize which event this method should be subscribed to
-	public static void onWorldUnload(LevelEvent.Unload evt) {
-		if (!(evt.getLevel() instanceof ServerLevel serverLevel)) {
-			return;
-		}
-
+	public static void onWorldUnload(ServerLevel serverLevel) {
 		worldStorageSoundInfos.remove(serverLevel.dimension());
 		lastWorldCheck.remove(serverLevel.dimension());
 	}

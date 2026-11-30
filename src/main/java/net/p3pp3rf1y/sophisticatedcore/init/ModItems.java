@@ -5,8 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
+import net.fabricmc.loader.api.FabricLoader;
 import net.p3pp3rf1y.sophisticatedcore.port.registry.DeferredHolder;
 import net.p3pp3rf1y.sophisticatedcore.port.registry.DeferredRegister;
 import net.p3pp3rf1y.sophisticatedcore.Config;
@@ -25,7 +24,7 @@ public final class ModItems {
 					.displayItems((featureFlags, output) -> {
 						output.accept(new ItemStack(ModFluids.XP_BUCKET.get()));
 						if (Config.COMMON.enabledItems.isItemEnabled(ENDER_LINKER.get())
-								&& (ModList.get().isLoaded("sophisticatedbackpacks") || ModList.get().isLoaded("sophisticatedstorage"))) {
+								&& (FabricLoader.getInstance().isModLoaded("sophisticatedbackpacks") || FabricLoader.getInstance().isModLoaded("sophisticatedstorage"))) {
 							output.accept(new ItemStack(ENDER_LINKER.get()));
 						}
 					}).build());
@@ -33,8 +32,7 @@ public final class ModItems {
 	private ModItems() {
 	}
 
-	public static void register(IEventBus modBus) {
-		ITEMS.register(modBus);
-		CREATIVE_MODE_TABS.register(modBus);
+	public static void register() {
+		// touching this class registers the item and the creative tab
 	}
 }

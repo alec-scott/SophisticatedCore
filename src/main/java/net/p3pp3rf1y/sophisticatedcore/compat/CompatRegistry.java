@@ -11,10 +11,10 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class CompatRegistry {
-	private static final Map<CompatInfo, List<Supplier<Function<IEventBus, ICompat>>>> compatFactories = new ConcurrentHashMap<>();
+	private static final Map<CompatInfo, List<Supplier<Supplier<ICompat>>>> compatFactories = new ConcurrentHashMap<>();
 	private static final Map<CompatInfo, List<ICompat>> loadedCompats = new ConcurrentHashMap<>();
 
-	public static void registerCompat(CompatInfo info, Supplier<Function<IEventBus, ICompat>> factory) {
+	public static void registerCompat(CompatInfo info, Supplier<Supplier<ICompat>> factory) {
 		compatFactories.computeIfAbsent(info, k -> new ArrayList<>()).add(factory);
 	}
 
@@ -22,18 +22,18 @@ public class CompatRegistry {
 		loadedCompats.values().forEach(compats -> compats.forEach(ICompat::setup));
 	}
 
-	public static void initCompats(IEventBus modBus) {
+	public static void initCompats() {
 		compatFactories.forEach((compatInfo, factories) -> {
 			if (compatInfo.isLoaded()) {
 				factories.forEach(factory -> {
 					try {
-						loadedCompats.computeIfAbsent(compatInfo, k -> new ArrayList<>()).add(factory.get().apply(modBus));
+						loadedCompats.computeIfAbsent(compatInfo, k -> new ArrayList<>()).add(factory.get().get());
 					} catch (Exception e) {
 						SophisticatedCore.LOGGER.error("Error instantiating compatibility ", e);
 					}
 				});
 			}
 		});
-		loadedCompats.values().forEach(compats -> compats.forEach(compat -> compat.init(modBus)));
+		loadedCompats.values().forEach(compats -> compats.forEach(compat -> compat.init()));
 	}
 }
