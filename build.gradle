@@ -38,7 +38,7 @@ sourceSets {
             // Datagen is not run on Fabric; the committed src/generated/resources are used. See PORTING-26.1.md.
             exclude 'net/p3pp3rf1y/sophisticatedcore/data/**'
             // Compat packages are enabled one by one while porting (see PORTING-26.1.md)
-            ext.disabledCompats = ['accessories', 'create', 'chipped', 'craftingtweaks', 'curios', 'ftbchunks', 'inventorysorter', 'iris', 'itemborders', 'mousetweaks', 'openpartiesandclaims', 'recipeviewers', 'reliquary', 'sawmill', 'trashslot']
+            ext.disabledCompats = ['accessories', 'chipped', 'craftingtweaks', 'curios', 'ftbchunks', 'inventorysorter', 'iris', 'itemborders', 'mousetweaks', 'openpartiesandclaims', 'recipeviewers', 'reliquary', 'sawmill', 'trashslot']
             disabledCompats.each { exclude "net/p3pp3rf1y/sophisticatedcore/compat/$it/**" }
             exclude 'net/p3pp3rf1y/sophisticatedcore/mixin/create/**'
         }

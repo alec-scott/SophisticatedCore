@@ -1,6 +1,6 @@
 package net.p3pp3rf1y.sophisticatedcore.compat.create;
 
-import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -110,7 +110,7 @@ public abstract class MountedStorageContainerMenuBase extends StorageContainerMe
 			return;
 		}
 		getContraptionEntity()
-				.ifPresent(c -> player.openMenu(new SophisticatedMenuProvider((w, p, pl) -> instantiateSettingsContainerMenu(w, pl, c.getId(), localPos),
+				.ifPresent(c -> net.p3pp3rf1y.sophisticatedcore.port.menu.PortMenus.openMenu((net.minecraft.server.level.ServerPlayer) player, new SophisticatedMenuProvider((w, p, pl) -> instantiateSettingsContainerMenu(w, pl, c.getId(), localPos),
 						Component.translatable(getSettingsTitleKey()), false), this::writeSettingsContainerMenuExtraData));
 	}
 

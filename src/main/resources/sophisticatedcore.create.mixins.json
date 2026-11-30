@@ -4,7 +4,8 @@
   "package": "net.p3pp3rf1y.sophisticatedcore.mixin.create",
   "plugin": "net.p3pp3rf1y.sophisticatedcore.mixin.CreateMixinPlugin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [    "MixinAbstractContraptionEntity"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
