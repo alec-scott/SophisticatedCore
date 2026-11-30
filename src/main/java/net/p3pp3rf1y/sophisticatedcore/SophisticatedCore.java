@@ -16,6 +16,7 @@ import net.p3pp3rf1y.sophisticatedcore.init.ModCompat;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
 import net.p3pp3rf1y.sophisticatedcore.init.ModItems;
 import net.p3pp3rf1y.sophisticatedcore.inventory.StorageWrapperRepository;
+import net.p3pp3rf1y.sophisticatedcore.port.server.DeferredServerTasks;
 import net.p3pp3rf1y.sophisticatedcore.port.server.ServerLifecycleHooks;
 import net.p3pp3rf1y.sophisticatedcore.settings.DatapackSettingsTemplateManager;
 import net.p3pp3rf1y.sophisticatedcore.util.RecipeHelper;
@@ -35,6 +36,7 @@ public class SophisticatedCore implements ModInitializer {
 		ConfigRegistry.INSTANCE.register(MOD_ID, ModConfig.Type.COMMON, Config.COMMON_SPEC);
 		ConfigRegistry.INSTANCE.register(MOD_ID, ModConfig.Type.CLIENT, Config.CLIENT_SPEC);
 		// the config screen is registered by SophisticatedCoreClient
+		DeferredServerTasks.register();
 		commonEventHandler.registerHandlers();
 		ModCompat.register();
 		Config.COMMON.initListeners();

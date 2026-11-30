@@ -3,6 +3,7 @@ package net.p3pp3rf1y.sophisticatedcore.common;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.p3pp3rf1y.sophisticatedcore.controller.ControllerBlockEntityBase;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
@@ -14,6 +15,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedcore.port.event.PortEvents;
+import net.p3pp3rf1y.sophisticatedcore.port.server.DeferredServerTasks;
 import net.p3pp3rf1y.sophisticatedcore.crafting.EnderLinkerClearRecipe;
 import net.p3pp3rf1y.sophisticatedcore.crafting.EnderLinkerEndpointRecipe;
 import net.p3pp3rf1y.sophisticatedcore.init.ModFluids;
@@ -56,14 +58,20 @@ public class CommonEventHandler {
 		});
 		ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
 			if (blockEntity instanceof ControllerBlockEntityBase controller) {
-				controller.onLoad();
+				// the chunk is still loading here, the controller asks for other chunks
+				DeferredServerTasks.defer(() -> {
+					if (!controller.isRemoved()) {
+						controller.onLoad();
+					}
+				});
 			}
 		});
-		ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((blockEntity, level) -> {
+		// NeoForge BlockEntity#onChunkUnloaded: BLOCK_ENTITY_UNLOAD also fires when a block entity is removed, the chunk unload event is the equivalent
+		ServerChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> chunk.getBlockEntities().values().forEach(blockEntity -> {
 			if (blockEntity instanceof ControllerBlockEntityBase controller) {
 				controller.onChunkUnloaded();
 			}
-		});
+		}));
 	}
 
 	private static void onPlayerLoggedIn(ServerPlayer serverPlayer) {
