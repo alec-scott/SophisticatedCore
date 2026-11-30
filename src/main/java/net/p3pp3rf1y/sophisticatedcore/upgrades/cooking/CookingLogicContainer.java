@@ -7,8 +7,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandler;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.SlotSuppliedHandler;
 
 import java.util.ArrayList;

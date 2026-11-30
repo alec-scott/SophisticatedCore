@@ -1,9 +1,9 @@
 package net.p3pp3rf1y.sophisticatedcore.upgrades;
 
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandler;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemStacksResourceHandler;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.FilterSlotItemHandler;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.IServerUpdater;
 

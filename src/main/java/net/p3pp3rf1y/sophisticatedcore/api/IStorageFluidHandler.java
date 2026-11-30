@@ -2,9 +2,9 @@ package net.p3pp3rf1y.sophisticatedcore.api;
 
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandler;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.fluid.FluidResource;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.transaction.TransactionContext;
 
 public interface IStorageFluidHandler extends ResourceHandler<FluidResource> {
 	default int insert(TagKey<Fluid> fluidTag, int amount, Fluid fallbackFluid, TransactionContext tx) {

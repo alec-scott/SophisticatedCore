@@ -4,9 +4,9 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.common.MutableDataComponentHolder;
-import net.neoforged.neoforge.transfer.IndexModifier;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.IndexModifier;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemStacksResourceHandler;
 
 public class ComponentItemStacksHandler extends ItemStacksResourceHandler implements IndexModifier<ItemResource> {
 	protected final MutableDataComponentHolder parent;

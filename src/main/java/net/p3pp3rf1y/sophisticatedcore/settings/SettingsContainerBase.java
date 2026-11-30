@@ -1,7 +1,7 @@
 package net.p3pp3rf1y.sophisticatedcore.settings;
 
 import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.p3pp3rf1y.sophisticatedcore.port.net.ClientPacketDistributor;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.SettingsContainerMenu;
 import net.p3pp3rf1y.sophisticatedcore.network.SyncContainerClientDataPayload;
 import net.p3pp3rf1y.sophisticatedcore.util.NBTHelper;

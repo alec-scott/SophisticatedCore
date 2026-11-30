@@ -1,8 +1,8 @@
 package net.p3pp3rf1y.sophisticatedcore.mixin;
 
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
-import net.neoforged.neoforge.transfer.resource.Resource;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandler;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandlerUtil;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.resource.Resource;
 import net.p3pp3rf1y.sophisticatedcore.inventory.IInsertBlockOverride;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

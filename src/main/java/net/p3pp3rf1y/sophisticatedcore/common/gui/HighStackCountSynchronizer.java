@@ -13,7 +13,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerSynchronizer;
 import net.minecraft.world.inventory.RemoteSlot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.p3pp3rf1y.sophisticatedcore.port.net.PacketDistributor;
 import net.p3pp3rf1y.sophisticatedcore.network.SyncContainerStacksPayload;
 import net.p3pp3rf1y.sophisticatedcore.network.SyncSlotStackPayload;
 

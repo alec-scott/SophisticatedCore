@@ -2,11 +2,11 @@ package net.p3pp3rf1y.sophisticatedcore.util;
 
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandler;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.access.ItemAccess;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.VanillaContainerWrapper;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.transaction.TransactionContext;
 
 public class MutableStackItemAccess implements ItemAccess {
 	private final ResourceHandler<ItemResource> wrapper;

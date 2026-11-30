@@ -9,7 +9,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+import net.p3pp3rf1y.sophisticatedcore.port.net.NeoForgeStreamCodecs;
 
 import java.util.Locale;
 import java.util.Map;

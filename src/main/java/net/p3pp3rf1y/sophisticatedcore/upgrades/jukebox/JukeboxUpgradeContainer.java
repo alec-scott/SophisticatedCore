@@ -3,7 +3,7 @@ package net.p3pp3rf1y.sophisticatedcore.upgrades.jukebox;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
-import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ResourceHandlerSlot;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.StorageContainerMenuBase;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerBase;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;

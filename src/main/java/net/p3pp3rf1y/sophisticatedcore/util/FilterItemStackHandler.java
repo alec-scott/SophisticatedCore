@@ -2,9 +2,9 @@ package net.p3pp3rf1y.sophisticatedcore.util;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemStacksResourceHandler;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.transaction.TransactionContext;
 import net.p3pp3rf1y.sophisticatedcore.inventory.ISlotStackAccessor;
 
 import java.util.Objects;
