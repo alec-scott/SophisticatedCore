@@ -1,20 +1,21 @@
 package net.p3pp3rf1y.sophisticatedcore.mixin;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedcore.port.extension.IMaxStackSizeItem;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** NeoForge's ItemStack#getMaxStackSize asks the item (IItemExtension#getMaxStackSize(ItemStack)). */
+/**
+ * NeoForge's ItemStack#getMaxStackSize asks the item (IItemExtension#getMaxStackSize(ItemStack)). Here getMaxStackSize is a default
+ * method of ItemInstance, so ItemStack gets an override of it that does the same as the default except for items with IMaxStackSizeItem.
+ */
 @Mixin(ItemStack.class)
 public abstract class MixinItemStack {
-	@Inject(method = "getMaxStackSize", at = @At("HEAD"), cancellable = true)
-	private void sophisticatedcore$itemMaxStackSize(CallbackInfoReturnable<Integer> cir) {
+	public int getMaxStackSize() {
 		ItemStack self = (ItemStack) (Object) this;
 		if (self.getItem() instanceof IMaxStackSizeItem item) {
-			cir.setReturnValue(item.getMaxStackSize(self));
+			return item.getMaxStackSize(self);
 		}
+		return self.getOrDefault(DataComponents.MAX_STACK_SIZE, 1);
 	}
 }
