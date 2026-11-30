@@ -70,7 +70,7 @@ public class CraftingUpgradeContainer extends UpgradeContainerBase<CraftingUpgra
 
 				ItemStack remainingStack = getItem();
 				checkTakeAchievements(stack);
-				// PORT TODO: NeoForge CommonHooks.setCraftingPlayer (used by recipes that look at the crafting player) is not available on Fabric
+				// NeoForge CommonHooks.setCraftingPlayer (used by recipes that look at the crafting player) has no Fabric equivalent, nothing on Fabric uses it
 				List<ItemStack> remainingItems;
 				if (lastRecipe != null && lastRecipe.value().matches(craftMatrix.asCraftInput(), player.level())) {
 					remainingItems = lastRecipe.value().getRemainingItems(craftMatrix.asCraftInput());

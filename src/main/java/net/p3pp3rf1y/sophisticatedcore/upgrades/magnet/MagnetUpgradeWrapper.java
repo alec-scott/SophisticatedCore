@@ -28,6 +28,9 @@ import org.jspecify.annotations.Nullable;
 
 import javax.annotation.Nonnull;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -216,11 +219,47 @@ public class MagnetUpgradeWrapper extends UpgradeWrapperBase<MagnetUpgradeWrappe
 			return true;
 		}
 
-		// PORT TODO: Fabric has no entity persistent data (NeoForge getPersistentData), the flags are read from the entity tags (the /tag command) instead
-		Set<String> data = pickedUpEntity.entityTags();
+		// the flags count if they are set either as entity tags (the /tag command) or in NeoForge style persistent data provided by another mod's NeoForge layer
+		boolean preventRemoteMovement = hasFlag(pickedUpEntity, PREVENT_REMOTE_MOVEMENT);
 		return entity instanceof Player
-				? data.contains(PREVENT_REMOTE_MOVEMENT)
-				: data.contains(PREVENT_REMOTE_MOVEMENT) && !data.contains(ALLOW_MACHINE_MOVEMENT);
+				? preventRemoteMovement
+				: preventRemoteMovement && !hasFlag(pickedUpEntity, ALLOW_MACHINE_MOVEMENT);
+	}
+
+	private static boolean hasFlag(Entity entity, String flag) {
+		if (entity.entityTags().contains(flag)) {
+			return true;
+		}
+		CompoundTag persistentData = getPersistentData(entity);
+		return persistentData != null && persistentData.contains(flag);
+	}
+
+	@Nullable
+	private static CompoundTag getPersistentData(Entity entity) {
+		if (GET_PERSISTENT_DATA == null) {
+			return null;
+		}
+		try {
+			return (CompoundTag) GET_PERSISTENT_DATA.invoke(entity);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	private static final MethodHandle GET_PERSISTENT_DATA = findPersistentDataGetter();
+
+	/** Entity#getPersistentData only exists when another mod (for example AE2: Fabricated) injects the NeoForge one, so it is looked up reflectively. */
+	@Nullable
+	private static MethodHandle findPersistentDataGetter() {
+		try {
+			Method method = Entity.class.getMethod("getPersistentData");
+			if (method.getReturnType() != CompoundTag.class) {
+				return null;
+			}
+			return MethodHandles.publicLookup().unreflect(method);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return null;
+		}
 	}
 
 	private boolean tryToInsertItem(@Nullable Player player, ItemEntity itemEntity) {
@@ -238,12 +277,16 @@ public class MagnetUpgradeWrapper extends UpgradeWrapperBase<MagnetUpgradeWrappe
 			tx.commit();
 		}
 		itemEntity.setItem(resource.toStack(originalStack.getCount() - pickedUpCount));
+		// the same calls vanilla ItemEntity#playerTouch makes after a pickup (take, discard when empty, stat, onItemPickup), NeoForge fires ItemEntityPickupEvent.Post after them
 		if (player != null) {
-			// PORT TODO: NeoForge fires ItemEntityPickupEvent.Post here, which has no Fabric equivalent
-			player.awardStat(Stats.ITEM_PICKED_UP.get(item), pickedUpCount);
+			player.take(itemEntity, pickedUpCount);
 		}
 		if (itemEntity.getItem().isEmpty()) {
 			itemEntity.discard();
+		}
+		if (player != null) {
+			player.awardStat(Stats.ITEM_PICKED_UP.get(item), pickedUpCount);
+			player.onItemPickup(itemEntity);
 		}
 		return true;
 	}

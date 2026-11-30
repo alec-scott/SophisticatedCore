@@ -228,7 +228,7 @@ public final class PlayerInventoryWrapper extends VanillaContainerWrapper {
                 int maxStackSize = dropInfo.resource.getMaxStackSize();
                 while (remainder > 0) {
                     int dropped = Math.min(maxStackSize, remainder);
-                    // PORT TODO: NeoForge also fires ItemTossEvent here, which has no Fabric equivalent
+                    // Player#drop is the vanilla method NeoForge fires ItemTossEvent from, Fabric mods hook it instead
                     inventory.player.drop(dropInfo.resource.toStack(dropped), dropInfo.dropAround, dropInfo.includeThrowerName);
                     remainder -= dropped;
                 }

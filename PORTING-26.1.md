@@ -43,7 +43,7 @@ No NeoForge named default methods are injected into vanilla classes (other mods 
 | Data component fields `Supplier<DataComponentType<T>>` (`ModCoreDataComponents`) | plain `DataComponentType<T>` fields (vanilla `get/set/has` take them directly; NeoForge's `Supplier` overloads would have needed injection). `.get()` calls were removed |
 | `DeferredRegister#addAlias` (`render_info_tag` -> `render_data`) | `RegistryAliases` + `MixinMappedRegistry` (`get`, `getValue`, `containsKey`) |
 | `ModConfigSpec`, `container.registerConfig`, `ConfigurationScreen`, `ModConfigEvent.Reloading` | same `ModConfigSpec`; `ConfigRegistry`, `ConfigScreenFactoryRegistry` (skipped when `configured` is loaded, as upstream) and `ModConfigEvents.reloading` from Forge Config API Port |
-| Access transformer | `sophisticatedcore.accesswidener`. Methods upstream overrides (`AbstractContainerMenu#doClick`, `AbstractContainerScreen#getHoveredSlot`, `#isHovering`, `#recalculateQuickCraftRemaining`) are `extendable` instead of `accessible` (private in vanilla). Entries for 26.1.2 renames (`renderSlotHighlight*`, `renderFloatingItem`, `GuiGraphics#renderTooltipInternal`) were dropped because Core does not use them. New entries: `Screen#renderables`, `leftPos/topPos/hoveredSlot` (replace NeoForge `getGuiLeft/getGuiTop/getSlotUnderMouse`), `ItemContainerContents#items` (replaces `getSlots()`), `RecipeManager#recipes`, `Ingredient#values`, `ExperienceOrb#setValue`, `EquipmentSlot#countLimit`, `GuiGraphicsExtractor` internals, `RenderPipelines#register`, `ConditionalItemModelProperties#ID_MAPPER` |
+| Access transformer | `sophisticatedcore.accesswidener`. Methods upstream overrides (`AbstractContainerMenu#doClick`, `AbstractContainerScreen#getHoveredSlot`, `#isHovering`, `#recalculateQuickCraftRemaining`) are `extendable` instead of `accessible` (private in vanilla). Entries for 26.1.2 renames (`renderSlotHighlight*`, `renderFloatingItem`, `GuiGraphics#renderTooltipInternal`) were dropped because Core does not use them. New entries: `Screen#renderables`, `leftPos/topPos/hoveredSlot` (replace NeoForge `getGuiLeft/getGuiTop/getSlotUnderMouse`), `ItemContainerContents#items` (replaces `getSlots()`), `RecipeManager#recipes`, `Ingredient#values`, `ExperienceOrb#setValue`, `EquipmentSlot#countLimit`, `AbstractHorse#inventory`, `GuiGraphicsExtractor` internals, `RenderPipelines#register`, `ConditionalItemModelProperties#ID_MAPPER` |
 | `net.neoforged.neoforge.transfer.*` | `port.transfer` (own implementation on Fabric transactions, see below) |
 | `Capabilities.*`, `BlockCapability<T, C>`, `ItemCapability`, `EntityCapability`, `RegisterCapabilitiesEvent`; `stack/level/entity.getCapability(...)` | `port.capabilities` with the same two type parameters; `cap.getCapability(level, pos, side)`, `cap.getCapability(stack, itemAccess)`, `cap.getCapability(entity, ctx)`, `itemAccess.getCapability(cap)`. Block and item capabilities are bridged to `ItemStorage`, `FluidStorage`, Team Reborn `EnergyStorage`; items of other mods are found through the Fabric item lookups with an `ItemAccess` backed `ContainerItemContext` (`ItemAccessContext`) |
 | `FluidStack`, `FluidStackTemplate`, `SimpleFluidContent`, `FluidType.BUCKET_VOLUME` | `port.fluids` (no per fluid default components; `FluidType` only keeps the constant) |
@@ -71,6 +71,7 @@ No NeoForge named default methods are injected into vanilla classes (other mods 
 | `PlayerEvent.ItemCraftedEvent` | `PortEvents.ITEM_CRAFTED`, fired by `MixinResultSlot` at the end of `ResultSlot#checkTakeAchievements` |
 | `BlockEntity#onLoad`, `#onChunkUnloaded` (`ControllerBlockEntityBase`) | `ServerBlockEntityEvents.BLOCK_ENTITY_LOAD/UNLOAD` (unload also fires when the block entity is removed) |
 | `ModList`, `FMLEnvironment.dist`, `SidedThreadGroups.SERVER`, `ServerLifecycleHooks`, `ObfuscationReflectionHelper`, `FakePlayer` | `FabricLoader`, `FabricLoader#getEnvironmentType`, `ServerLifecycleHooks.isServerThread()` (server reference kept from lifecycle events), `port.server.ServerLifecycleHooks`, plain reflection, Fabric `FakePlayer` |
+| `Entity#getPersistentData` (magnet flags) | read by reflection when another mod injects it, plus `Entity#entityTags` |
 | `Tags.Items.DYES`, `MUSIC_DISCS` | `ConventionalItemTags` (same `c:` ids) |
 | `ScreenEvent.KeyPressed.Pre`, `MouseButtonPressed.Pre`, `Render.Post` | `ScreenKeyboardEvents.allowKeyPress`, `ScreenMouseEvents.allowMouseClick`, `ScreenEvents.afterExtract` (registered per screen from `ScreenEvents.BEFORE_INIT`) |
 | `ContainerScreenEvent.Render.Foreground` | `ClientPortEvents.CONTAINER_SCREEN_FOREGROUND`, fired by `MixinAbstractContainerScreen` after `extractLabels`; Core's own screens call it themselves, as upstream |
@@ -82,7 +83,7 @@ No NeoForge named default methods are injected into vanilla classes (other mods 
 | `GuiGraphicsExtractor#submitPictureInPictureRenderState`, `#peekScissorStack` | `port.client.GuiGraphicsHelper` |
 | `MutableDataComponentHolder` | `port.component.MutableDataComponentHolder` (`of(ItemStack)`); `ComponentItemStacksHandler` has an `ItemStack` constructor |
 | `FluidUtil.tryPlaceFluid` | `port.transfer.fluid.FluidUtil` (modelled on `BucketItem#emptyContents`) |
-| `PlayerInventoryWrapper`, `ResourceHandlerUtil`, `EmptyResourceHandler`, `CombinedResourceHandler`, `EmptyEnergyHandler` | NeoForge 26.1 sources adapted to the port transactions |
+| `LivingEntityEquipmentWrapper` (slot wrappers use `setItemSlot`, which already calls `onEquipItem`), `PlayerInventoryWrapper`, `ResourceHandlerUtil`, `EmptyResourceHandler`, `CombinedResourceHandler`, `EmptyEnergyHandler` | NeoForge 26.1 sources adapted to the port transactions |
 | `MixinEntity` (skipped `Entity#syncData` for the fake player) | dropped: Core has no data attachments and Fabric has no such method |
 | `MixinResourceHandlerUtil` | folded into `ResourceHandlerUtil#isFull` (`IInsertBlockOverride`) |
 | Create mixins (`sophisticatedcore.create.mixins.json`) | `CreateMixinPlugin` applies them only when `create` is loaded; they target Create Fly (`com.zurrtum.create`, same class names) |
@@ -146,6 +147,8 @@ is absent. The dedicated server was started with none of the optional mods prese
   The Create mixin config loads and applies nothing without Create.
 - 2026-11-30: `ItemHandlerStorage` reworked as a `SlottedStorage` (see Transfer) for Sophisticated Backpacks' placed
   backpacks.
+- 2026-11-30: branch `26.1-fabric-fixes`: PORT TODOs resolved (see TODO): `LivingEntityEquipmentWrapper` and horse inventories in
+  `Capabilities.Item.ENTITY`, magnet persistent data flags and `take`/`onItemPickup`, feeding via `ItemStack#finishUsingItem`.
 - Not done in this pass: no client was started (screens, key mappings, fluid and particle rendering, the client mixin
   `MixinAbstractContainerScreen` and `MixinParrot` are unverified at runtime), no game test with JEI, REI, Create or
   the other optional mods installed.
@@ -158,16 +161,19 @@ is absent. The dedicated server was started with none of the optional mods prese
 - [ ] Test with JEI, REI, Create Fly, Trinkets, Crafting Tweaks, Trash Slot, Mouse Tweaks, Item Borders and Iris installed.
 - [ ] Verify the 26.1.2 recipe sync (`synchronizeRecipeSerializer` for crafting and stonecutting recipe serializers) with a
   client that has Core.
-- Events NeoForge fires that have no Fabric equivalent, marked `// PORT TODO:` in the code (other mods can no longer hook
-  into these paths): `ItemTossEvent` when the player inventory wrapper drops overflow, `PlayerEvent.ItemSmeltedEvent`
-  (cooking upgrade result slot), `LivingEntityUseItemEvent.Finish` (feeding upgrade), `ItemEntityPickupEvent.Post`
-  (magnet upgrade), `ItemStackedOnOtherEvent` (`StorageContainerMenuBase#doClick`), `RenderTooltipEvent.GatherComponents`
-  (`GuiHelper`, `ClientHooks`), `CommonHooks.setCraftingPlayer` (crafting upgrade).
-- `IClientItemExtensions` custom tooltip fonts are ignored (`LargeResultSelector`, `BlockConverterRecipeControl`).
-- The magnet upgrade reads NeoForge's entity persistent data flags (`PreventRemoteMovement`, `AllowMachineMovement`)
-  from entity tags instead (Fabric has no persistent data); mods that set the NBT flags are not honoured.
-- `Capabilities.Item.ENTITY` returns player inventories, villager inventories and `Container` entities only; NeoForge also
-  returns horse inventories and living entity equipment (marked `PORT TODO`).
+- No Fabric equivalent and nothing on Fabric uses it (left as plain notes in the code): `CommonHooks.setCraftingPlayer`
+  (crafting upgrade), `RenderTooltipEvent.GatherComponents` (`GuiHelper`, `ClientHooks`), `IClientItemExtensions` custom
+  tooltip fonts (`LargeResultSelector`, `BlockConverterRecipeControl`).
+- Events NeoForge fires that other Fabric mods reach through the vanilla method instead (Core calls the same vanilla
+  methods): `ItemTossEvent` (`Player#drop`), `PlayerEvent.ItemSmeltedEvent` (cooking result slot, upstream already does
+  vanilla's `onCraftedBy` and `awardUsedRecipesAndPopExperience`), `LivingEntityUseItemEvent.Finish` (feeding upgrade calls
+  `ItemStack#finishUsingItem`), `ItemEntityPickupEvent.Post` (magnet calls `Player#take`, `awardStat`, `onItemPickup` as
+  `ItemEntity#playerTouch`), `ItemStackedOnOtherEvent` (`overrideStackedOnOther` / `overrideOtherStackedOnMe`).
+- The magnet upgrade reads `PreventRemoteMovement` and `AllowMachineMovement` from entity tags and from
+  `Entity#getPersistentData()` when another mod injects it (AE2: Fabricated); found once by reflection, absent is fine.
+- `Capabilities.Item.ENTITY` follows NeoForge `CapabilityHooks`: players, `Container` entities (chest boats, chest and hopper
+  minecarts), `AbstractHorse` inventories, and hands plus armor equipment of any other `LivingEntity`. Villagers now get
+  equipment like on NeoForge (previously their inventory). `ENTITY_AUTOMATION` is not ported (Core does not use it).
 - `PortIngredients.dataComponent(strict, stack)` always uses `fabric:components` (no exact match mode); only the recipe viewer
   display builders use it.
 - `FluidStack` has no per fluid default components (Fabric fluids have none).

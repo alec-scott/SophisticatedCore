@@ -53,7 +53,7 @@ public class CookingLogicContainer<T extends AbstractCookingRecipe> {
 					supplyCoookingLogic.get().awardUsedRecipesAndPopExperience(serverplayer);
 				}
 
-				// PORT TODO: NeoForge fires PlayerEvent.ItemSmeltedEvent here, which has no Fabric equivalent
+				// NeoForge only adds PlayerEvent.ItemSmeltedEvent here, vanilla FurnaceResultSlot#checkTakeAchievements does exactly the onCraftedBy and awardUsedRecipesAndPopExperience calls above, so there is nothing more to call on Fabric
 				removeCount = 0;
 			}
 		});

@@ -1318,7 +1318,7 @@ public abstract class StorageContainerMenuBase<S extends IStorageWrapper> extend
 				ItemStack slotStack = slot7.getItem();
 				ItemStack carriedStack = getCarried();
 				player.updateTutorialInventoryAction(carriedStack, slotStack, clickaction);
-				// PORT TODO: NeoForge fires ItemStackedOnOtherEvent (CommonHooks.onItemStackedOn) first, which has no Fabric equivalent
+				// NeoForge fires ItemStackedOnOtherEvent before these two calls, on Fabric mods hook the vanilla overrideStackedOnOther and overrideOtherStackedOnMe instead
 				if (!carriedStack.overrideStackedOnOther(slot7, clickaction, player)
 						&& !slotStack.overrideOtherStackedOnMe(carriedStack, slot7, clickaction, player, SlotAccess.of(this::getCarried, this::setCarried))) {
 					if (slotStack.isEmpty()) {

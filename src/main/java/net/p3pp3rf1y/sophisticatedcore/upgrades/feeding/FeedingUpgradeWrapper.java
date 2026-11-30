@@ -97,7 +97,9 @@ public class FeedingUpgradeWrapper extends UpgradeWrapperBase<FeedingUpgradeWrap
 				stack.shrink(1);
 				inventory.setStackInSlot(slot, stack);
 
-				ItemStack resultItem = singleItemCopy.getItem().finishUsingItem(singleItemCopy, level, player); // PORT TODO: NeoForge fires LivingEntityUseItemEvent.Finish here, which has no Fabric equivalent
+				// ItemStack#finishUsingItem is what vanilla LivingEntity#completeUsingItem calls (consume effects, the item used stat and the CONSUME_ITEM trigger happen inside it),
+				// Fabric mods hook it instead of NeoForge's LivingEntityUseItemEvent.Finish
+				ItemStack resultItem = singleItemCopy.finishUsingItem(level, player);
 				if (!resultItem.isEmpty()) {
 					int inserted = InventoryHelper.insert(inventory, ItemResource.of(resultItem), resultItem.getCount());
 					if (inserted < resultItem.getCount()) {
