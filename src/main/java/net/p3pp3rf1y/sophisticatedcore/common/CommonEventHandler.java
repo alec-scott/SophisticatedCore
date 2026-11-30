@@ -2,6 +2,8 @@ package net.p3pp3rf1y.sophisticatedcore.common;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
+import net.p3pp3rf1y.sophisticatedcore.controller.ControllerBlockEntityBase;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -44,6 +46,23 @@ public class CommonEventHandler {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onPlayerLoggedIn(handler.getPlayer()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> onPlayerLoggedOut(handler.getPlayer()));
 		PortEvents.ITEM_CRAFTED.register(CommonEventHandler::onEnderLinkCrafted);
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+			net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
+			if (player.isSpectator() || !(stack.getItem() instanceof net.p3pp3rf1y.sophisticatedcore.linkedstorage.EnderLinkerItem linker)) {
+				return net.minecraft.world.InteractionResult.PASS;
+			}
+			return linker.onItemUseFirst(stack, new net.minecraft.world.item.context.UseOnContext(player, hand, hitResult));
+		});
+		ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, level) -> {
+			if (blockEntity instanceof ControllerBlockEntityBase controller) {
+				controller.onLoad();
+			}
+		});
+		ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((blockEntity, level) -> {
+			if (blockEntity instanceof ControllerBlockEntityBase controller) {
+				controller.onChunkUnloaded();
+			}
+		});
 	}
 
 	private static void onPlayerLoggedIn(ServerPlayer serverPlayer) {

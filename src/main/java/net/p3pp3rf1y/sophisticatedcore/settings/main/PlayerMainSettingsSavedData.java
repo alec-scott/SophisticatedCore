@@ -22,7 +22,7 @@ import java.util.function.Function;
 
 public final class PlayerMainSettingsSavedData extends SavedData {
 	public static final String FILE_ID = SophisticatedCore.MOD_ID + "-player-main-settings";
-	private static final SavedDataType<PlayerMainSettingsSavedData> TYPE = new SavedDataType<>(
+	private static final SavedDataType<PlayerMainSettingsSavedData> TYPE = net.p3pp3rf1y.sophisticatedcore.port.util.SavedDataTypes.create(
 			Identifier.fromNamespaceAndPath(SophisticatedCore.MOD_ID, "player_main_settings"), PlayerMainSettingsSavedData::new,
 			RecordCodecBuilder.create(instance -> instance
 					.group(Codec

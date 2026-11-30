@@ -150,7 +150,7 @@ public final class FluidStack implements DataComponentGetter {
 	}
 
 	public boolean isComponentsPatchEmpty() {
-		return this.isEmpty() || this.components.isPatchEmpty();
+		return this.isEmpty() || this.components.asPatch().isEmpty();
 	}
 
 	public boolean isEmpty() {

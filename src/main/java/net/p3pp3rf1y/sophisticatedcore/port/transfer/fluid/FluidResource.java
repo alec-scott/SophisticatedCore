@@ -65,6 +65,10 @@ public final class FluidResource implements Resource {
       return this.patch.isEmpty();
    }
 
+   public boolean is(net.minecraft.tags.TagKey<Fluid> tag) {
+      return this.fluid.builtInRegistryHolder().is(tag);
+   }
+
    public boolean is(Fluid fluid) {
       return this.fluid == fluid;
    }

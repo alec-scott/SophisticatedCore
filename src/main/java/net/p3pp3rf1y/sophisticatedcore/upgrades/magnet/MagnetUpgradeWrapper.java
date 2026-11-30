@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -216,7 +217,7 @@ public class MagnetUpgradeWrapper extends UpgradeWrapperBase<MagnetUpgradeWrappe
 		}
 
 		// Fabric has no entity persistent data (NeoForge getPersistentData), the flags are read from the entity tags (the /tag command) instead
-		Set<String> data = pickedUpEntity.getTags();
+		Set<String> data = pickedUpEntity.entityTags();
 		return entity instanceof Player
 				? data.contains(PREVENT_REMOTE_MOVEMENT)
 				: data.contains(PREVENT_REMOTE_MOVEMENT) && !data.contains(ALLOW_MACHINE_MOVEMENT);

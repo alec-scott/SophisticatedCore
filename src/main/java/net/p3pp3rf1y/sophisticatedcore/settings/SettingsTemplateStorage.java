@@ -23,7 +23,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 //TODO after 1.22 remove support for legacy UUID deserialization via strings
 public class SettingsTemplateStorage extends SavedData {
-	private static final SavedDataType<SettingsTemplateStorage> TYPE = new SavedDataType<>(
+	private static final SavedDataType<SettingsTemplateStorage> TYPE = net.p3pp3rf1y.sophisticatedcore.port.util.SavedDataTypes.create(
 			Identifier.fromNamespaceAndPath(SophisticatedCore.MOD_ID, "settings_templates"), SettingsTemplateStorage::new,
 			RecordCodecBuilder.create(builder -> builder.group(Codec
 					.unboundedMap(CodecHelper.STRING_ENCODED_UUID, Codec.unboundedMap(CodecHelper.STRING_ENCODED_INT, ContainerContents.SettingsData.CODEC))

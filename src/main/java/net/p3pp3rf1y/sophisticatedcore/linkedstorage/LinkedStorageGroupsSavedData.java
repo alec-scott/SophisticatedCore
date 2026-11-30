@@ -37,9 +37,9 @@ public class LinkedStorageGroupsSavedData extends SavedData {
 					Codec.list(ActivePendingCraftClaim.CODEC).optionalFieldOf("active_pending_claims", List.of())
 							.forGetter(LinkedStorageGroupsSavedData::serializeActivePendingClaims))
 			.apply(instance, LinkedStorageGroupsSavedData::fromSerializedData));
-	private static final SavedDataType<LinkedStorageGroupsSavedData> TYPE = new SavedDataType<>(
+	private static final SavedDataType<LinkedStorageGroupsSavedData> TYPE = net.p3pp3rf1y.sophisticatedcore.port.util.SavedDataTypes.create(
 			Identifier.fromNamespaceAndPath(SophisticatedCore.MOD_ID, "linked_storage_groups"), LinkedStorageGroupsSavedData::new, CODEC);
-	private static final SavedDataType<LinkedStorageGroupsSavedData> LEGACY_TYPE = new SavedDataType<>(
+	private static final SavedDataType<LinkedStorageGroupsSavedData> LEGACY_TYPE = net.p3pp3rf1y.sophisticatedcore.port.util.SavedDataTypes.create(
 			Identifier.fromNamespaceAndPath(SophisticatedCore.MOD_ID, LEGACY_SAVED_DATA_NAME), LinkedStorageGroupsSavedData::new, CODEC);
 
 	private final Map<UUID, LinkedStorageGroupRecord> groups;

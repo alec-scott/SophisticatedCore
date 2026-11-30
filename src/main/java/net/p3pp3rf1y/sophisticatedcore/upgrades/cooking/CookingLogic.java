@@ -499,7 +499,7 @@ public class CookingLogic<T extends AbstractCookingRecipe> {
 			ItemContainerContents contents = getContentsFromStack();
 			ItemStack existing = getStackFromContents(contents, slot);
 			if (!ItemStack.matches(stack, existing)) {
-				NonNullList<ItemStack> list = NonNullList.withSize(Math.max(contents.getSlots(), this.size), ItemStack.EMPTY);
+				NonNullList<ItemStack> list = NonNullList.withSize(Math.max(contents.items.size(), this.size), ItemStack.EMPTY);
 				contents.copyInto(list);
 				list.set(slot, stack);
 				upgrade.set(component, ItemContainerContents.fromItems(list));

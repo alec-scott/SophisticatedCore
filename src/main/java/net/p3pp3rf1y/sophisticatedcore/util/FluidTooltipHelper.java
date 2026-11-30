@@ -37,12 +37,12 @@ public class FluidTooltipHelper {
 		return Component.translatable(isExperience(fluid) ? STORAGE_TOOLTIP_PREFIX + ".fluid_xp" : fluidTranslation,
 				Component.literal(isExperience(fluid) ? formatAmount(fluid, fluid.getAmount()) : CountAbbreviator.abbreviate(fluid.getAmount()))
 						.withStyle(ChatFormatting.GRAY),
-				Component.translatable(fluid.getFluidType().getDescriptionId(fluid)).withStyle(ChatFormatting.BLUE)).withStyle(ChatFormatting.GRAY);
+				fluid.getHoverName().copy().withStyle(ChatFormatting.BLUE)).withStyle(ChatFormatting.GRAY);
 	}
 
 	public static MutableComponent getFluidTooltip(FluidStack fluid, int capacity) {
 		return Component.translatable(STORAGE_TOOLTIP_PREFIX + (isExperience(fluid) ? ".fluid_xp_with_capacity" : ".fluid_with_capacity"),
 				formatAmount(fluid, fluid.getAmount()), formatAmount(fluid, capacity),
-				Component.translatable(fluid.getFluidType().getDescriptionId(fluid)).withStyle(ChatFormatting.BLUE)).withStyle(ChatFormatting.GRAY);
+				fluid.getHoverName().copy().withStyle(ChatFormatting.BLUE)).withStyle(ChatFormatting.GRAY);
 	}
 }

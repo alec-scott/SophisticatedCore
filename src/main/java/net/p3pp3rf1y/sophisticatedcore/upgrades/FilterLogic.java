@@ -59,7 +59,7 @@ public class FilterLogic {
 	public ObservableFilterItemStackHandler getFilterHandler() {
 		if (filterHandler == null) {
 			ItemContainerContents filterItemContents = getAttributes().filterItems();
-			NonNullList<ItemStack> filterItems = NonNullList.withSize(filterItemContents.getSlots(), ItemStack.EMPTY);
+			NonNullList<ItemStack> filterItems = NonNullList.withSize(filterItemContents.items.size(), ItemStack.EMPTY);
 			filterItemContents.copyInto(filterItems);
 
 			int filterSlotCount = Math.max(filterItems.size(), defaultFilterSlotCount);

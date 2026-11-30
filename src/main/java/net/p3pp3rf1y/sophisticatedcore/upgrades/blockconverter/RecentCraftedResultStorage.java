@@ -33,7 +33,7 @@ public class RecentCraftedResultStorage extends SavedData {
 	private static final Codec<Map<Identifier, Map<Identifier, List<Identifier>>>> SCOPES_CODEC = Codec
 			.unboundedMap(Identifier.CODEC, Codec.unboundedMap(Identifier.CODEC, RECENT_RESULTS_CODEC).xmap(CodecHelper::toMutable, Function.identity()))
 			.xmap(CodecHelper::toMutable, Function.identity());
-	private static final SavedDataType<RecentCraftedResultStorage> TYPE = new SavedDataType<>(
+	private static final SavedDataType<RecentCraftedResultStorage> TYPE = net.p3pp3rf1y.sophisticatedcore.port.util.SavedDataTypes.create(
 			Identifier.fromNamespaceAndPath(SophisticatedCore.MOD_ID, "recent_crafted_results"), RecentCraftedResultStorage::new,
 			RecordCodecBuilder
 					.create(builder -> builder

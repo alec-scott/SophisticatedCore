@@ -112,9 +112,8 @@ public abstract class ControllerBlockEntityBase extends BlockEntity implements R
 		WorldHelper.notifyBlockEntityUpdate(this);
 	}
 
-	@Override
+	// NeoForge BlockEntity#onLoad, called from CommonEventHandler through Fabric ServerBlockEntityEvents.BLOCK_ENTITY_LOAD
 	public void onLoad() {
-		super.onLoad();
 		if (level != null && !level.isClientSide()) {
 			runtimeUnloaded = false;
 			releaseRuntimeListeners();
@@ -1351,9 +1350,8 @@ public abstract class ControllerBlockEntityBase extends BlockEntity implements R
 		return false;
 	}
 
-	@Override
+	// NeoForge BlockEntity#onChunkUnloaded, called from CommonEventHandler through Fabric ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD
 	public void onChunkUnloaded() {
-		super.onChunkUnloaded();
 		runtimeUnloaded = true;
 		releaseRuntimeListeners();
 		listenerSourcePositions.clear();

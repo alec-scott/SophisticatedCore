@@ -33,6 +33,8 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 public class XpPumpUpgradeWrapper extends UpgradeWrapperBase<XpPumpUpgradeWrapper, XpPumpUpgradeItem> implements ITickableUpgrade {
+	// NeoForge ItemStack#getXpRepairRatio, which is 2 unless an item overrides it
+	private static final float XP_REPAIR_RATIO = 2f;
 	private static final int DEFAULT_LEVEL = 10;
 	private static final int COOLDOWN = 5;
 	private static final int ALL_LEVELS = 10000;
@@ -75,8 +77,8 @@ public class XpPumpUpgradeWrapper extends UpgradeWrapperBase<XpPumpUpgradeWrappe
 		getRandomDamagedItemWithMending(player).ifPresent(itemInfo -> {
 			ItemResource resource = itemInfo.handler.getResource(itemInfo.slot);
 			ItemStack itemStack = resource.toStack(itemInfo.handler.getAmountAsInt(itemInfo.slot));
-			if (!itemStack.isEmpty() && itemStack.isDamaged() && itemStack.getXpRepairRatio() > 0) {
-				float xpToTryDrain = Math.min(xpPumpUpgradeConfig.maxXpPointsPerMending.get(), itemStack.getDamageValue() / itemStack.getXpRepairRatio());
+			if (!itemStack.isEmpty() && itemStack.isDamaged() && XP_REPAIR_RATIO > 0) {
+				float xpToTryDrain = Math.min(xpPumpUpgradeConfig.maxXpPointsPerMending.get(), itemStack.getDamageValue() / XP_REPAIR_RATIO);
 				if (xpToTryDrain > 0) {
 					storageWrapper.getFluidHandler().ifPresent(fluidHandler -> {
 						int extracted;
@@ -88,7 +90,7 @@ public class XpPumpUpgradeWrapper extends UpgradeWrapperBase<XpPumpUpgradeWrappe
 							tx.commit();
 						}
 						float xpDrained = XpHelper.liquidToExperience(extracted);
-						int durabilityToRepair = (int) (xpDrained * itemStack.getXpRepairRatio());
+						int durabilityToRepair = (int) (xpDrained * XP_REPAIR_RATIO);
 						itemStack.setDamageValue(itemStack.getDamageValue() - durabilityToRepair);
 						InventoryHelper.set(itemInfo.handler, itemInfo.slot, ItemResource.of(itemStack), itemStack.getCount());
 					});
@@ -107,7 +109,7 @@ public class XpPumpUpgradeWrapper extends UpgradeWrapperBase<XpPumpUpgradeWrappe
 				int amount = handler.getAmountAsInt(slot);
 				if (ItemResourceHelper.isDamageable(resource)) {
 					ItemStack stack = resource.toStack(amount);
-					if (stack.getItem().isDamaged(stack)) {
+					if (stack.isDamaged()) {
 						ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
 
 						for (Object2IntMap.Entry<Holder<Enchantment>> enchantmentEntry : enchantments.entrySet()) {

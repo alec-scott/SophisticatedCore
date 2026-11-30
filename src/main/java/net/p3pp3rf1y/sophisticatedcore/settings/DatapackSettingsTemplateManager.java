@@ -9,8 +9,9 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
-import net.minecraft.util.profiling.ProfilerFiller;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.inventory.ContainerContents;
 import org.apache.commons.io.IOUtils;
@@ -19,6 +20,8 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 public class DatapackSettingsTemplateManager {
 	private DatapackSettingsTemplateManager() {
@@ -62,7 +65,7 @@ public class DatapackSettingsTemplateManager {
 	}
 
 	@SuppressWarnings("java:S6548")
-	public static class Loader extends SimplePreparableReloadListener<Map<Identifier, ContainerContents.SettingsData>> {
+	public static class Loader implements PreparableReloadListener {
 		public static final Identifier KEY = SophisticatedCore.getIdentifier("settings_templates");
 		public static final Loader INSTANCE = new Loader();
 		private static final String DIRECTORY = "sophisticated_settingstemplates";
@@ -72,8 +75,16 @@ public class DatapackSettingsTemplateManager {
 		private Loader() {
 		}
 
+		// stand-in for SimplePreparableReloadListener with the registry lookup of the reload (NeoForge ContextAwareReloadListener#getRegistryLookup)
 		@Override
-		protected Map<Identifier, ContainerContents.SettingsData> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+		public CompletableFuture<Void> reload(SharedState sharedState, Executor backgroundExecutor, PreparationBarrier barrier, Executor gameExecutor) {
+			HolderLookup.Provider registryLookup = sharedState.get(ResourceLoader.REGISTRY_LOOKUP_KEY);
+			ResourceManager resourceManager = sharedState.resourceManager();
+			return CompletableFuture.supplyAsync(() -> prepare(resourceManager, registryLookup), backgroundExecutor).thenCompose(barrier::wait)
+					.thenAcceptAsync(templates -> apply(templates), gameExecutor);
+		}
+
+		protected Map<Identifier, ContainerContents.SettingsData> prepare(ResourceManager resourceManager, HolderLookup.Provider registryLookup) {
 			Map<Identifier, ContainerContents.SettingsData> map = Maps.newHashMap();
 			int i = DIRECTORY.length() + 1;
 
@@ -86,7 +97,7 @@ public class DatapackSettingsTemplateManager {
 						Reader reader = new BufferedReader(new InputStreamReader(inputstream, StandardCharsets.UTF_8))) {
 					String fileContents = IOUtils.toString(reader);
 
-					RegistryOps<Tag> ops = getRegistryLookup().createSerializationContext(NbtOps.INSTANCE);
+					RegistryOps<Tag> ops = registryLookup.createSerializationContext(NbtOps.INSTANCE);
 					Pair<ContainerContents.SettingsData, Tag> decodeResult = ContainerContents.SettingsData.CODEC
 							.decode(ops, TagParser.parseCompoundFully(fileContents)).getOrThrow();
 					if (map.put(identifierWithoutSuffix, decodeResult.getFirst()) != null) {
@@ -100,8 +111,7 @@ public class DatapackSettingsTemplateManager {
 			return map;
 		}
 
-		@Override
-		protected void apply(Map<Identifier, ContainerContents.SettingsData> templates, ResourceManager resourceManager, ProfilerFiller profiler) {
+		protected void apply(Map<Identifier, ContainerContents.SettingsData> templates) {
 			templates.forEach((identifier, data) -> {
 				String datapackName = identifier.getNamespace();
 				String templateName = identifier.getPath().substring(identifier.getPath().lastIndexOf('/') + 1);

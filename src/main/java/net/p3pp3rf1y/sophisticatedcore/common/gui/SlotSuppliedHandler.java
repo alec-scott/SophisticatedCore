@@ -1,5 +1,6 @@
 package net.p3pp3rf1y.sophisticatedcore.common.gui;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.Slot;
@@ -24,6 +25,21 @@ public class SlotSuppliedHandler extends Slot implements net.p3pp3rf1y.sophistic
 		super(emptyInventory, 0, xPosition, yPosition);
 		this.itemHandlerSupplier = itemHandlerSupplier;
 		this.slot = slot;
+	}
+
+	@Nullable
+	private Identifier backgroundSprite = null;
+
+	/** NeoForge Slot#setBackground: the sprite shown in the slot while it is empty. */
+	public SlotSuppliedHandler setBackground(Identifier sprite) {
+		this.backgroundSprite = sprite;
+		return this;
+	}
+
+	@Nullable
+	@Override
+	public Identifier getNoItemIcon() {
+		return backgroundSprite != null ? backgroundSprite : super.getNoItemIcon();
 	}
 
 	public ResourceHandler<ItemResource> getResourceHandler() {

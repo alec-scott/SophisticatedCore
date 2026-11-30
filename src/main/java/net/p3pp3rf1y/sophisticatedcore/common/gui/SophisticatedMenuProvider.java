@@ -7,7 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuConstructor;
 
-public class SophisticatedMenuProvider implements MenuProvider {
+public class SophisticatedMenuProvider implements MenuProvider, net.p3pp3rf1y.sophisticatedcore.port.extension.IMenuProviderExtension {
 	private final Component title;
 	private final MenuConstructor menuConstructor;
 	private final boolean triggerClientSideContainerClosingOnOpen;

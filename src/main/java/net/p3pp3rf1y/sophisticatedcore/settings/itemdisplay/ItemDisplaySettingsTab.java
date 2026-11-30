@@ -196,8 +196,8 @@ public class ItemDisplaySettingsTab extends SettingsTab<ItemDisplaySettingsConta
 		}
 
 		float scale = (Math.min(width, height) - 16) * scaleMultiplier / 16F;
-		guiGraphics.submitPictureInPictureRenderState(new ItemDisplayPreviewRenderState(renderState, new Matrix3x2f(guiGraphics.pose()),
-				guiGraphics.peekScissorStack(), x, y, x + width, y + height, xAxisRotation, yAxisRotation, scale));
+		net.p3pp3rf1y.sophisticatedcore.port.client.GuiGraphicsHelper.submitPictureInPictureRenderState(guiGraphics, new ItemDisplayPreviewRenderState(renderState, new Matrix3x2f(guiGraphics.pose()),
+				net.p3pp3rf1y.sophisticatedcore.port.client.GuiGraphicsHelper.peekScissorStack(guiGraphics), x, y, x + width, y + height, xAxisRotation, yAxisRotation, scale));
 	}
 
 	public void renderWithItemDisplayPreviewLighting(GuiGraphicsExtractor guiGraphics, Runnable renderPreview) {

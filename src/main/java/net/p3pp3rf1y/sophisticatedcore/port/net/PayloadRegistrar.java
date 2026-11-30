@@ -20,13 +20,13 @@ public final class PayloadRegistrar {
 
 	public static <T extends CustomPacketPayload> void playToServer(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
 			IPayloadHandler<T> handler) {
-		PayloadTypeRegistry.playC2S().register(type, codec);
+		PayloadTypeRegistry.serverboundPlay().register(type, codec);
 		ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.handle(payload, new ServerPayloadContext(context)));
 	}
 
 	public static <T extends CustomPacketPayload> void playToClient(CustomPacketPayload.Type<T> type, StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
 			IPayloadHandler<T> handler) {
-		PayloadTypeRegistry.playS2C().register(type, codec);
+		PayloadTypeRegistry.clientboundPlay().register(type, codec);
 		CLIENT_RECEIVERS.add(() -> ClientPayloads.register(type, handler));
 	}
 

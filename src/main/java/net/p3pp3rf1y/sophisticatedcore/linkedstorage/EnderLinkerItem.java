@@ -38,7 +38,7 @@ import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
-public class EnderLinkerItem extends ItemBase {
+public class EnderLinkerItem extends ItemBase implements net.p3pp3rf1y.sophisticatedcore.port.extension.IMaxStackSizeItem {
 	private static final int LINKED_STORAGE_TOOLTIP_COLOR = 0xAE8BC7;
 
 	public EnderLinkerItem() {
@@ -64,7 +64,7 @@ public class EnderLinkerItem extends ItemBase {
 		}).isPresent();
 	}
 
-	@Override
+	// NeoForge IItemExtension#onItemUseFirst, called before the block is used through Fabric UseBlockCallback (see CommonEventHandler)
 	public InteractionResult onItemUseFirst(ItemStack linker, UseOnContext context) {
 		Player player = context.getPlayer();
 		if (player == null) {

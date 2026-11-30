@@ -323,7 +323,7 @@ public class TankUpgradeWrapper extends UpgradeWrapperBase<TankUpgradeWrapper, T
 		}
 
 		private ItemContainerContents getComponentContents() {
-			NonNullList<ItemStack> allStacks = NonNullList.withSize(Math.max(componentContents.getSlots(), stacks.size()), ItemStack.EMPTY);
+			NonNullList<ItemStack> allStacks = NonNullList.withSize(Math.max(componentContents.items.size(), stacks.size()), ItemStack.EMPTY);
 			componentContents.copyInto(allStacks);
 			for (int slot = 0; slot < stacks.size(); slot++) {
 				allStacks.set(slot, stacks.get(slot));

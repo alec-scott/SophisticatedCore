@@ -207,7 +207,7 @@ public class BatteryUpgradeWrapper extends UpgradeWrapperBase<BatteryUpgradeWrap
 
 		public void setStackInSlot(int slot, ItemStack stack) {
 			ItemContainerContents contents = getContents(itemAccess.getResource());
-			NonNullList<ItemStack> list = NonNullList.withSize(Math.max(contents.getSlots(), this.size), ItemStack.EMPTY);
+			NonNullList<ItemStack> list = NonNullList.withSize(Math.max(contents.items.size(), this.size), ItemStack.EMPTY);
 			contents.copyInto(list);
 			list.set(slot, stack);
 			upgrade.set(component, ItemContainerContents.fromItems(list));

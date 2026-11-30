@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.Tags;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.p3pp3rf1y.sophisticatedcore.api.IDiscHandler;
 
 import java.util.*;
@@ -69,12 +69,12 @@ public class VanillaDiscHandler implements IDiscHandler<Holder<JukeboxSong>> {
 
 	private List<Item> getMusicDiscs() {
 		if (musicDiscs == null) {
-			BuiltInRegistries.ITEM.get(Tags.Items.MUSIC_DISCS).ifPresentOrElse(records -> {
+			BuiltInRegistries.ITEM.get(ConventionalItemTags.MUSIC_DISCS).ifPresentOrElse(records -> {
 				Set<String> blockedDiscs = new HashSet<>(discBlockListGetter.get());
 				musicDiscs = new ArrayList<>();
 				records.forEach(musicDisc -> {
 					// noinspection ConstantConditions - by this point the disc has registry name
-					if (!blockedDiscs.contains(musicDisc.getKey().identifier().toString())) {
+					if (!blockedDiscs.contains(musicDisc.unwrapKey().orElseThrow().identifier().toString())) {
 						musicDiscs.add(musicDisc.value());
 					}
 				});

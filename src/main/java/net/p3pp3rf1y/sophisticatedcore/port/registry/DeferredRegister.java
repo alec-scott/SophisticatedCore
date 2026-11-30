@@ -42,6 +42,11 @@ public class DeferredRegister<T> {
       return new Items(namespace);
    }
 
+   /** NeoForge registry alias: lookups of the old name resolve to the new one (see MixinMappedRegistry). */
+   public void addAlias(Identifier from, Identifier to) {
+      RegistryAliases.add(this.registry.key(), from, to);
+   }
+
    protected ResourceKey<T> keyFor(String name) {
       return ResourceKey.create(this.registry.key(), Identifier.fromNamespaceAndPath(this.namespace, name));
    }

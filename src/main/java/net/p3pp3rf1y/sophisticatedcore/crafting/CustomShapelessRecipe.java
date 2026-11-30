@@ -8,7 +8,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.util.RecipeMatcher;
+import net.p3pp3rf1y.sophisticatedcore.port.util.RecipeMatcher;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ public abstract class CustomShapelessRecipe implements CraftingRecipe {
 		this.category = category;
 		this.result = result;
 		this.ingredients = ingredients;
-		isSimple = ingredients.stream().allMatch(Ingredient::isSimple);
+		isSimple = ingredients.stream().allMatch(ingredient -> !ingredient.requiresTesting());
 	}
 
 	public String group() {

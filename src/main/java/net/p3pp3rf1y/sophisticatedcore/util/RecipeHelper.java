@@ -386,7 +386,7 @@ public class RecipeHelper {
 	}
 
 	private static RecipeMap getRecipeMap(Level level) {
-		return level instanceof ServerLevel serverLevel ? serverLevel.recipeAccess().recipeMap() : RECIPE_MAP;
+		return level instanceof ServerLevel serverLevel ? serverLevel.recipeAccess().recipes : RECIPE_MAP;
 	}
 
 	public static <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> safeGetRecipesFor(RecipeType<T> recipeType, I inventory, Level level) {
@@ -615,7 +615,7 @@ public class RecipeHelper {
 	}
 
 	public static ContextMap getContextMap() {
-		return getLevel().map(SlotDisplayContext::fromLevel).orElse(ContextMap.EMPTY);
+		return getLevel().map(SlotDisplayContext::fromLevel).orElse(new ContextMap.Builder().create(SlotDisplayContext.CONTEXT));
 	}
 
 	private static class RecipeCache {

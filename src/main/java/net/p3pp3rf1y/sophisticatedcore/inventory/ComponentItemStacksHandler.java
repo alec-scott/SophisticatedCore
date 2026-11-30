@@ -3,7 +3,7 @@ package net.p3pp3rf1y.sophisticatedcore.inventory;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.neoforged.neoforge.common.MutableDataComponentHolder;
+import net.p3pp3rf1y.sophisticatedcore.port.component.MutableDataComponentHolder;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.IndexModifier;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemStacksResourceHandler;
@@ -11,6 +11,10 @@ import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemStacksResourceHand
 public class ComponentItemStacksHandler extends ItemStacksResourceHandler implements IndexModifier<ItemResource> {
 	protected final MutableDataComponentHolder parent;
 	protected final DataComponentType<ItemContainerContents> component;
+
+	public ComponentItemStacksHandler(ItemStack parent, DataComponentType<ItemContainerContents> component, int size) {
+		this(MutableDataComponentHolder.of(parent), component, size);
+	}
 
 	public ComponentItemStacksHandler(MutableDataComponentHolder parent, DataComponentType<ItemContainerContents> component, int size) {
 		super(size);
@@ -37,7 +41,7 @@ public class ComponentItemStacksHandler extends ItemStacksResourceHandler implem
 	@Override
 	public boolean isValid(int index, ItemResource resource) {
 		ItemStack stack = resource.toStack();
-		return stack.getItem().canFitInsideContainerItems(stack);
+		return stack.getItem().canFitInsideContainerItems();
 	}
 
 	public ItemStack getStackInSlot(int slot) {

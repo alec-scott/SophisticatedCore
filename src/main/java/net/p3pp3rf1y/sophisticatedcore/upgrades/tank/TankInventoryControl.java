@@ -1,4 +1,5 @@
 package net.p3pp3rf1y.sophisticatedcore.upgrades.tank;
+import net.p3pp3rf1y.sophisticatedcore.port.client.fluid.FluidTintSource;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -9,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.p3pp3rf1y.sophisticatedcore.port.net.ClientPacketDistributor;
 import net.p3pp3rf1y.sophisticatedcore.port.fluids.FluidStack;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
@@ -119,7 +119,7 @@ public class TankInventoryControl extends UpgradeInventoryControlBase {
 		int color = fluidModel.tintSource() instanceof FluidTintSource fluidTintSource
 				? fluidTintSource.colorAsStack(contents)
 				: fluidModel.tintSource() != null ? fluidModel.tintSource().color(fluidState.createLegacyBlock()) : -1;
-		int fluidY = fluid.getFluidType().isLighterThanAir() ? y : y + height - displayLevel;
+		int fluidY = net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes.isLighterThanAir(net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant.of(fluid)) ? y : y + height - displayLevel;
 		GuiHelper.renderTiledSprite(guiGraphics, still, color, x, fluidY, displayLevel);
 	}
 }
