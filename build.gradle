@@ -10,6 +10,9 @@ base { archivesName = mod_id }
 repositories {
     mavenCentral()
     maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.nucleoid.xyz/releases'; content { includeGroup 'eu.pb4' } }
+    maven { url = 'https://maven.shedaniel.me/'; content { includeGroup 'me.shedaniel'; includeGroup 'me.shedaniel.cloth'; includeGroup 'dev.architectury' } }
+    maven { url = 'https://maven.blamejared.com/'; content { includeGroup 'mezz.jei' } }
     maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
     exclusiveContent {
         forRepository {
@@ -38,7 +41,7 @@ sourceSets {
             // Datagen is not run on Fabric; the committed src/generated/resources are used. See PORTING-26.1.md.
             exclude 'net/p3pp3rf1y/sophisticatedcore/data/**'
             // Compat packages are enabled one by one while porting (see PORTING-26.1.md)
-            ext.disabledCompats = ['accessories', 'chipped', 'craftingtweaks', 'curios', 'ftbchunks', 'inventorysorter', 'iris', 'itemborders', 'mousetweaks', 'openpartiesandclaims', 'recipeviewers', 'reliquary', 'sawmill', 'trashslot']
+            ext.disabledCompats = ['accessories', 'chipped', 'curios', 'ftbchunks', 'inventorysorter', 'recipeviewers', 'reliquary', 'sawmill']
             disabledCompats.each { exclude "net/p3pp3rf1y/sophisticatedcore/compat/$it/**" }
             exclude 'net/p3pp3rf1y/sophisticatedcore/mixin/create/**'
         }
@@ -57,7 +60,19 @@ dependencies {
 
     // Optional compat
     compileOnly files(create_fly_jar)
-    compileOnly "maven.modrinth:jei:${jei_version}"
+    compileOnly "mezz.jei:jei-${jei_minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${jei_minecraft_version}-fabric-api:${jei_version}"
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${rei_version}") { transitive = false }
+    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${rei_version}") { transitive = false }
+    compileOnly("dev.architectury:architectury-fabric:${architectury_version}") { transitive = false }
+    compileOnly "eu.pb4:trinkets:${trinkets_version}"
+    compileOnly "maven.modrinth:iris:${iris_version}"
+    compileOnly "maven.modrinth:mouse-tweaks:${mouse_tweaks_version}"
+    compileOnly "maven.modrinth:item-borders:${item_borders_version}"
+    compileOnly "maven.modrinth:open-parties-and-claims:${opac_version}"
+    compileOnly "maven.modrinth:crafting-tweaks:${crafting_tweaks_version}"
+    compileOnly "maven.modrinth:balm:${balm_version}"
+    compileOnly "maven.modrinth:trashslot:${trash_slot_version}"
 
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 }

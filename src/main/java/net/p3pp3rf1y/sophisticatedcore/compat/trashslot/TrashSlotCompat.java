@@ -2,7 +2,6 @@ package net.p3pp3rf1y.sophisticatedcore.compat.trashslot;
 
 import net.blay09.mods.trashslot.api.event.RegisterTrashSlotContainerLayoutsEvent;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.api.distmarker.Dist;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.p3pp3rf1y.sophisticatedcore.compat.ICompat;
@@ -18,7 +17,7 @@ public class TrashSlotCompat implements ICompat {
 	}
 
 	@Override
-	public void init(IEventBus modBus) {
+	public void init() {
 		if ((FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT)) {
 			RegisterTrashSlotContainerLayoutsEvent.EVENT.register(this::onRegisterLayouts);
 		}
