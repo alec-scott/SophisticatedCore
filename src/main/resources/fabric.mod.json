@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "sophisticatedcore",
+  "version": "${version}",
+  "name": "Sophisticated Core",
+  "description": "A library / shared functionality mod for Sophisticated Storage and Backpacks.\n\nUnofficial Fabric 26.1.2 port, published with the author's permission for a private modpack.",
+  "authors": ["P3pp3rF1y"],
+  "contact": {
+    "sources": "https://github.com/P3pp3rF1y/SophisticatedCore",
+    "issues": "https://github.com/P3pp3rF1y/SophisticatedCore/issues"
+  },
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.p3pp3rf1y.sophisticatedcore.SophisticatedCore"],
+    "client": ["net.p3pp3rf1y.sophisticatedcore.SophisticatedCoreClient"]
+  },
+  "accessWidener": "sophisticatedcore.accesswidener",
+  "mixins": [
+    "sophisticatedcore.mixins.json",
+    "sophisticatedcore.create.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "${minecraft_version}",
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "forgeconfigapiport": ">=${forgeconfigapiport_version}",
+    "java": ">=25"
+  },
+  "suggests": { "jei": "*", "create": "*", "trinkets": "*" }
+}
