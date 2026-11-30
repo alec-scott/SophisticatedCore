@@ -16,5 +16,6 @@ public class SophisticatedCoreClient implements ClientModInitializer {
 		}
 		ClientEventHandler.registerHandlers();
 		PayloadRegistrar.installClientReceivers();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client -> net.p3pp3rf1y.sophisticatedcore.compat.CompatRegistry.setupCompatsOnce());
 	}
 }

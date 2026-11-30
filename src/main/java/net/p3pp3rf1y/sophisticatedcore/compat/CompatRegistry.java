@@ -17,6 +17,16 @@ public class CompatRegistry {
 		compatFactories.computeIfAbsent(info, k -> new ArrayList<>()).add(factory);
 	}
 
+	private static boolean setupDone = false;
+
+	/** Runs the setup of all loaded compats once (NeoForge FMLCommonSetupEvent: after all mods were initialized, before a world loads). */
+	public static synchronized void setupCompatsOnce() {
+		if (!setupDone) {
+			setupDone = true;
+			setupCompats();
+		}
+	}
+
 	public static void setupCompats() {
 		loadedCompats.values().forEach(compats -> compats.forEach(ICompat::setup));
 	}

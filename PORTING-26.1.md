@@ -15,24 +15,167 @@ Create integration (`Documents/git/SophisticatedBackpacksCreateIntegration`). Co
 
 - Loom 1.17.20 (non-remapping), Gradle 9.5.1, Java 25, Fabric Loader 0.20.1, Fabric API 0.155.3+26.1.2.
 - Config: Forge Config API Port 26.1.5 (keeps `ModConfigSpec` and the same TOML files).
+- Team Reborn Energy 5.0.0 (`api` + jar-in-jar) for the energy side of the transfer layer.
 - Version: `<upstream>+mc26.1.2-fabric.<port build>` (`upstream_version`, `port_build` in `gradle.properties`).
 - Datagen is not run; the committed `src/generated/resources` are used (package `data` is excluded from compile).
+- `src/test` (upstream JUnit/Mockito tests against NeoForge types) is kept but not compiled or run
+  (`compileTestJava` and `test` are disabled in `build.gradle`).
+- Compile only dependencies for the optional mods: JEI 29.47.0.109 (fabric jar, not transitive), REI 26.1.819
+  (full jar + api + default plugin, Architectury, basic-math), Create Fly (`create_fly_jar`), Trinkets Updated 4.0.1+26.1,
+  Iris, Mouse Tweaks, Item Borders, Open Parties and Claims, Crafting Tweaks, Balm and Trash Slot (Modrinth maven).
+  Packages of compats without a Fabric 26.1.2 build are listed in `disabledCompats` in `build.gradle`.
+- `./gradlew runServer` boots a dev server (`run/server`, `eula=true`); stop it with `stop` on stdin.
 
 ## NeoForge to Fabric
 
 NeoForge-shaped compatibility layer: `net.p3pp3rf1y.sophisticatedcore.port` (based on the one written for the Extra
-Utilities Reborn port). Sophisticated Backpacks and the Create integration use it too.
+Utilities Reborn port). Sophisticated Backpacks and the Create integration use it too. Package layout:
+`port.transfer` (+ `.fabric` adapters), `port.capabilities`, `port.fluids`, `port.net`, `port.registry`, `port.event`,
+`port.menu`, `port.client`, `port.crafting`, `port.component`, `port.extension`, `port.server`, `port.util`.
+No NeoForge named default methods are injected into vanilla classes (other mods inject the same signatures).
 
 | NeoForge | Fabric port |
 |---|---|
+| `@Mod` constructor with `IEventBus`, `Dist`, `ModContainer` | `SophisticatedCore` (`ModInitializer`) and `SophisticatedCoreClient` (`ClientModInitializer`); same order as the constructor |
+| `FMLConstructModEvent` (compat init), `FMLCommonSetupEvent` (compat setup) | `CompatRegistry.initCompats()` in `onInitialize`; `setupCompatsOnce()` on `SERVER_STARTING` / `CLIENT_STARTED` so every mod is initialized first |
+| `ICompat#init(IEventBus)` | `ICompat#init()` (the bus parameter is gone) |
+| `DeferredRegister`, `DeferredHolder` | `port.registry` (eager; registers on `register(...)`); class loading of `ModItems`, `ModFluids`, ... registers, called in the old constructor order |
+| Data component fields `Supplier<DataComponentType<T>>` (`ModCoreDataComponents`) | plain `DataComponentType<T>` fields (vanilla `get/set/has` take them directly; NeoForge's `Supplier` overloads would have needed injection). `.get()` calls were removed |
+| `DeferredRegister#addAlias` (`render_info_tag` -> `render_data`) | `RegistryAliases` + `MixinMappedRegistry` (`get`, `getValue`, `containsKey`) |
+| `ModConfigSpec`, `container.registerConfig`, `ConfigurationScreen`, `ModConfigEvent.Reloading` | same `ModConfigSpec`; `ConfigRegistry`, `ConfigScreenFactoryRegistry` (skipped when `configured` is loaded, as upstream) and `ModConfigEvents.reloading` from Forge Config API Port |
+| Access transformer | `sophisticatedcore.accesswidener`. Methods upstream overrides (`AbstractContainerMenu#doClick`, `AbstractContainerScreen#getHoveredSlot`, `#isHovering`, `#recalculateQuickCraftRemaining`) are `extendable` instead of `accessible` (private in vanilla). Entries for 26.1.2 renames (`renderSlotHighlight*`, `renderFloatingItem`, `GuiGraphics#renderTooltipInternal`) were dropped because Core does not use them. New entries: `Screen#renderables`, `leftPos/topPos/hoveredSlot` (replace NeoForge `getGuiLeft/getGuiTop/getSlotUnderMouse`), `ItemContainerContents#items` (replaces `getSlots()`), `RecipeManager#recipes`, `Ingredient#values`, `ExperienceOrb#setValue`, `EquipmentSlot#countLimit`, `GuiGraphicsExtractor` internals, `RenderPipelines#register`, `ConditionalItemModelProperties#ID_MAPPER` |
+| `net.neoforged.neoforge.transfer.*` | `port.transfer` (own implementation on Fabric transactions, see below) |
+| `Capabilities.*`, `BlockCapability<T, C>`, `ItemCapability`, `EntityCapability`, `RegisterCapabilitiesEvent`; `stack/level/entity.getCapability(...)` | `port.capabilities` with the same two type parameters; `cap.getCapability(level, pos, side)`, `cap.getCapability(stack, itemAccess)`, `cap.getCapability(entity, ctx)`, `itemAccess.getCapability(cap)`. Block and item capabilities are bridged to `ItemStorage`, `FluidStorage`, Team Reborn `EnergyStorage`; items of other mods are found through the Fabric item lookups with an `ItemAccess` backed `ContainerItemContext` (`ItemAccessContext`) |
+| `FluidStack`, `FluidStackTemplate`, `SimpleFluidContent`, `FluidType.BUCKET_VOLUME` | `port.fluids` (no per fluid default components; `FluidType` only keeps the constant) |
+| `FluidType` "experience" (light 10, density 800, viscosity 1500), `BaseFlowingFluid` | `ModFluids.XpFluid` (`FlowingFluid`, same defaults, no block) and `FluidVariantAttributes` (name `fluid_type.sophisticatedcore.experience`, light 10, viscosity 1500). `fluid.getFluidType().getDescriptionId` became `FluidStack#getHoverName`, `isLighterThanAir` goes through `FluidVariantAttributes` |
+| `RegisterClientExtensionsEvent` (fluid), `RegisterFluidModelsEvent`, `FluidTintSource` | `FluidRenderingRegistry.register(still, flowing, FluidModel.Unbaked)`; `port.client.fluid.FluidTintSource` (same shape, extends `BlockTintSource`) |
+| `neoforge:fluid_container` item model of `xp_bucket` | normal item model with a generated, masked and animated `item/xp_bucket_fluid.png` (the NeoForge mask applied to the XP still texture, alpha 0xD9), same look |
+| `RegisterPayloadHandlersEvent`, `PayloadRegistrar`, `IPayloadContext`, `PacketDistributor`, `ClientPacketDistributor` | `port.net.PayloadRegistrar` (`PayloadTypeRegistry` + `ServerPlayNetworking`; clientbound receivers are queued and installed by `SophisticatedCoreClient`), `IPayloadContext`, `PacketDistributor` (`sendToPlayer`, `sendToPlayersNear`), `ClientPacketDistributor` |
+| `NeoForgeStreamCodecs.enumCodec` | `port.net.NeoForgeStreamCodecs` |
+| `player.openMenu(provider, buf -> ...)`, `IMenuTypeExtension` | `port.menu.PortMenus` (`ExtendedMenuType` / `ExtendedMenuProvider` with a byte buffer) |
+| `MenuProvider#shouldTriggerClientSideContainerClosingOnOpen` | `IMenuProviderExtension` + `MixinServerPlayer` (wraps the `closeContainer()` call of `openMenu(MenuProvider)`) |
+| `Item#getMaxStackSize(ItemStack)` (`EnderLinkerItem`) | `IMaxStackSizeItem` + `MixinItemStack` (overrides `ItemInstance#getMaxStackSize` in `ItemStack`) |
+| `Item#onItemUseFirst` (`EnderLinkerItem`) | `UseBlockCallback` (before the block is used) |
+| `Slot#getSlotIndex`, `Slot#isSameInventory`, `Slot#setBackground` | `getContainerSlot`; `IIdentifiedInventorySlot` (slots implement it, callers use `IIdentifiedInventorySlot.isSameInventory(a, b)`); `SlotSuppliedHandler#setBackground` + `getNoItemIcon` |
+| `AbstractContainerMenu#doClick` is protected | `doClick` is `extendable` through the access widener; `StorageContainerMenuBase` overrides it as upstream |
+| `ItemStack#getBurnTime`, `getXpRepairRatio`, `DyeColor.getColor(stack)`, `getTags` | `FuelValues#burnDuration`, constant 2 (the NeoForge default), `DataComponents.DYE`, `Entity#entityTags` |
+| `Ingredient#isSimple`, `ICustomIngredient`, `DataComponentIngredient`, `CompoundIngredient`, `CustomDisplayIngredient` | `!requiresTesting()`; Fabric `CustomIngredient` (`IExactDisplayStacksIngredient`); `port.crafting.PortIngredients` (`fabric:components`, `fabric:any`); `port.crafting.CustomDisplayIngredient` (`sophisticatedcore:custom_display`) |
+| `RecipeMatcher` | copy in `port.util` |
+| `ICondition`, `neoforge:conditions`, `neoforge:mod_loaded`, `neoforge:or` (recipes, advancements in `src/generated/resources`) | `ResourceCondition` / `ResourceConditionType` `sophisticatedcore:item_enabled`; `fabric:load_conditions`, `fabric:all_mods_loaded`, `fabric:or` (JSON rewritten with a script). Datagen builders attach conditions through `FabricDataGenHelper.addConditions` |
+| `OnDatapackSyncEvent#sendRecipes(CRAFTING, STONECUTTING)` | `SYNC_DATA_PACK_CONTENTS` clears caches; the serializers of all crafting and stonecutting recipes are marked with `RecipeSynchronization.synchronizeRecipeSerializer` on `SERVER_STARTED` and `END_DATA_PACK_RELOAD` |
+| `RecipesReceivedEvent` | `ClientRecipeSynchronizedEvent` (`RecipeMap.create(recipes)`) |
+| `AddServerReloadListenersEvent` | `ResourceLoader.registerReloadListener`; the settings template loader implements `PreparableReloadListener` and reads the registry lookup from the shared state |
+| `SavedDataType` without data fixer | `port.util.SavedDataTypes.create` (null data fixer type) |
+| `LevelTickEvent.Pre/Post`, `LevelEvent.Load/Unload`, `ServerTickEvent.Post`, `ServerStartedEvent`, `ServerStoppedEvent` | `ServerTickEvents.START_LEVEL_TICK/END_LEVEL_TICK/END_SERVER_TICK`, `ServerLevelEvents.LOAD/UNLOAD`, `ServerLifecycleEvents`; client: `ClientTickEvents`, `ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE` |
+| `PlayerEvent.PlayerLoggedIn/Out` | `ServerPlayConnectionEvents.JOIN/DISCONNECT` |
+| `PlayerEvent.ItemCraftedEvent` | `PortEvents.ITEM_CRAFTED`, fired by `MixinResultSlot` at the end of `ResultSlot#checkTakeAchievements` |
+| `BlockEntity#onLoad`, `#onChunkUnloaded` (`ControllerBlockEntityBase`) | `ServerBlockEntityEvents.BLOCK_ENTITY_LOAD/UNLOAD` (unload also fires when the block entity is removed) |
+| `ModList`, `FMLEnvironment.dist`, `SidedThreadGroups.SERVER`, `ServerLifecycleHooks`, `ObfuscationReflectionHelper`, `FakePlayer` | `FabricLoader`, `FabricLoader#getEnvironmentType`, `ServerLifecycleHooks.isServerThread()` (server reference kept from lifecycle events), `port.server.ServerLifecycleHooks`, plain reflection, Fabric `FakePlayer` |
+| `Tags.Items.DYES`, `MUSIC_DISCS` | `ConventionalItemTags` (same `c:` ids) |
+| `ScreenEvent.KeyPressed.Pre`, `MouseButtonPressed.Pre`, `Render.Post` | `ScreenKeyboardEvents.allowKeyPress`, `ScreenMouseEvents.allowMouseClick`, `ScreenEvents.afterExtract` (registered per screen from `ScreenEvents.BEFORE_INIT`) |
+| `ContainerScreenEvent.Render.Foreground` | `ClientPortEvents.CONTAINER_SCREEN_FOREGROUND`, fired by `MixinAbstractContainerScreen` after `extractLabels`; Core's own screens call it themselves, as upstream |
+| `ItemTooltipEvent`, `RenderTooltipEvent`, `ClientHooks.gatherTooltipComponents` | `ItemTooltipCallback`; `port.client.ClientHooks` (tooltip layout without the events) |
+| `SubmitCustomGeometryEvent` | `LevelRenderEvents.COLLECT_SUBMITS` |
+| `RegisterKeyMappingsEvent`, `KeyConflictContext`, `KeyModifier`, `IKeyConflictContext` | `KeyMappingHelper.registerKeyMapping`; `port.client.settings` and `ContextKeyMapping` (context and modifier are only applied by `isActiveAndMatches`; 26.1 vanilla allows several mappings per key) |
+| `RegisterParticleProvidersEvent`, `RegisterRenderPipelinesEvent`, `RegisterPictureInPictureRenderersEvent`, `RegisterConditionalItemModelPropertyEvent` | `ParticleProviderRegistry`, `RenderPipelines.register`, `PictureInPictureRendererRegistry`, `ConditionalItemModelProperties.ID_MAPPER.put` |
+| `ScrollPanel` | copy in `port.client.gui.widget` |
+| `GuiGraphicsExtractor#submitPictureInPictureRenderState`, `#peekScissorStack` | `port.client.GuiGraphicsHelper` |
+| `MutableDataComponentHolder` | `port.component.MutableDataComponentHolder` (`of(ItemStack)`); `ComponentItemStacksHandler` has an `ItemStack` constructor |
+| `FluidUtil.tryPlaceFluid` | `port.transfer.fluid.FluidUtil` (modelled on `BucketItem#emptyContents`) |
+| `PlayerInventoryWrapper`, `ResourceHandlerUtil`, `EmptyResourceHandler`, `CombinedResourceHandler`, `EmptyEnergyHandler` | NeoForge 26.1 sources adapted to the port transactions |
+| `MixinEntity` (skipped `Entity#syncData` for the fake player) | dropped: Core has no data attachments and Fabric has no such method |
+| `MixinResourceHandlerUtil` | folded into `ResourceHandlerUtil#isFull` (`IInsertBlockOverride`) |
+| Create mixins (`sophisticatedcore.create.mixins.json`) | `CreateMixinPlugin` applies them only when `create` is loaded; they target Create Fly (`com.zurrtum.create`, same class names) |
+
+### Transfer
+
+The layer mirrors the NeoForge 26.1 transfer API on top of Fabric transactions: `Transaction.openRoot()` is a Fabric outer
+transaction, nested ones are Fabric nested transactions, and `SnapshotJournal` is a Fabric `SnapshotParticipant`
+(changes become permanent on the outer commit; `onRootCommit` runs once, at that commit, with the original state).
+Fluids are mB inside the mod; the adapters convert at the Fabric boundary (81 droplets per mB, whole mB only). Energy is
+1 FE = 1 E.
+
+`port.transfer.fabric.ItemHandlerStorage` (a `ResourceHandler<ItemResource>` seen as a Fabric `Storage<ItemVariant>`, for
+`ItemStorage.SIDED`) is a `SlottedStorage` with one `SingleSlotStorage` per index, empty slots included, so hoppers,
+pipes and Create funnels can insert and extract through it. Every call goes through the wrapped handler's own
+`insert` / `extract` (so filters, void, stack and slot limits apply, and the returned amount is what the handler
+accepted or gave); nothing is read from a raw item list. The handler's journals register with the caller's Fabric
+transaction through `TransactionContext.wrap(...)`, so an aborted or simulated (nested then aborted) transaction leaves
+the handler unchanged and contents-changed, save and sync callbacks run once, in the final commit of the outermost
+Fabric transaction. A handler that voids items reports them as accepted and deletes them in its commit callback.
+`ItemAccess` over a Fabric `ContainerItemContext` (`ContextItemAccess`) and the reverse (`ItemAccessContext`) work the
+same way.
 
 ## Compat
 
+Compat code is only reached through `CompatRegistry`'s factory lambdas, so a compat class is never loaded when its mod
+is absent. The dedicated server was started with none of the optional mods present.
+
 | Upstream compat | Fabric 26.1.2 |
 |---|---|
+| JEI | ported against JEI 29.47.0.109 (`jei_mod_plugin` entrypoint `CoreJeiPlugin`); fluid ghost ingredients use `FabricTypes.FLUID_STACK`; compiles, not run in game |
+| REI | ported against REI 26.1.819+fabric (`rei_client` `CoreReiClientPlugin`, `rei_common` `CoreReiCommonPlugin`). Upstream's REI code was never finished (registration commented out, client plugin used a removed helper), so the client plugin now registers the catalog's display generators for every focused stack. Compiles, not run in game |
+| Create | ported against Create Fly (mod id `create`, package `com.zurrtum.create`); mounted storages are Containers there (`ItemInventory`), `MountedStorageBase` implements the Container methods on top of the handler. Mixin `MixinAbstractContraptionEntity` only applies with Create present. Compiles; not run with Create |
+| Curios, Accessories | replaced by Trinkets Updated 4.0.1+26.1 (`eu.pb4.trinkets`, mod id `trinkets`): `TrinketsCompat` adds all trinket inventories as player inventory and equipment inventory providers. Upstream's Curios compat was an empty stub (and Accessories was disabled), so this is new behaviour |
+| Iris | ported (Iris 1.11.4+26.1-fabric API unchanged); client only |
+| Crafting Tweaks | ported against 26.1.2.4+fabric-26.1.2 (+ Balm 26.1.2.15) |
+| Trash Slot | ported against 26.1.2.5+fabric-26.1.2 |
+| Mouse Tweaks | ported against 26.1-2.31-fabric |
+| Item Borders | ported against 1.3.1; the call that upstream had commented out ("readd when ItemBorders ports") is enabled (`ItemBorders.renderBorder(graphics, slot)`) |
+| Open Parties and Claims | ported against fabric-26.1.2-0.33.0 |
+| Chipped | no Fabric 26.1.2 build (Modrinth lists none); package excluded from compile |
+| EMI | no compat code upstream (commented out); no Fabric 26.1.2 build on Modrinth |
+| FTB Chunks | no Fabric 26.1.2 build found (not on Modrinth, no public maven checked); package excluded |
+| Inventory Sorter | no Fabric 26.1.2 build found (not on Modrinth); package excluded |
+| Reliquary | no Fabric 26.1.2 build (Modrinth lists none); package excluded |
+| Sawmill | no Fabric 26.1.2 build found (not on Modrinth); package excluded |
+
+`src/disabledcompats` is untouched.
 
 ## Log
 
 - 2026-11-30: branch created, Gradle build replaced with Loom.
+- 2026-11-30: `port` layer created from the Extra Utilities Reborn one and extended with what Core needs (generic
+  capabilities, `EmptyResourceHandler`, `CombinedResourceHandler`, `FluidStack` mirror of NeoForge's, `FluidStackTemplate`,
+  `SimpleFluidContent`, `NeoForgeStreamCodecs`, `PayloadRegistrar`, key mapping and fluid tint helpers, `PortMenus`).
+  Access transformer converted to an access widener (field descriptors looked up with javap in the 26.1.2 jar).
+  First compile of the unchanged sources: 3,082 errors.
+- 2026-11-30: `./gradlew build` succeeds (tests disabled), `./gradlew publishToMavenLocal` works, and
+  `./gradlew runServer` boots (`Done`) and stops cleanly with no optional mods. All common mixins
+  (`MixinAllay`, `MixinMappedRegistry`, `MixinItemStack`, `MixinResultSlot`, `MixinServerPlayer`) apply (`defaultRequire` 1).
+  The Create mixin config loads and applies nothing without Create.
+- 2026-11-30: `ItemHandlerStorage` reworked as a `SlottedStorage` (see Transfer) for Sophisticated Backpacks' placed
+  backpacks.
+- Not done in this pass: no client was started (screens, key mappings, fluid and particle rendering, the client mixin
+  `MixinAbstractContainerScreen` and `MixinParrot` are unverified at runtime), no game test with JEI, REI, Create or
+  the other optional mods installed.
 
 ## TODO
+
+- [ ] Run a client and test: storage screen, settings screen, upgrade tabs, key bindings (sort, transfer to storage and
+  inventory), xp bucket model and fluid texture, tank fluid rendering, jukebox note particles, block highlights,
+  item display preview, stash tooltips, config screen.
+- [ ] Test with JEI, REI, Create Fly, Trinkets, Crafting Tweaks, Trash Slot, Mouse Tweaks, Item Borders and Iris installed.
+- [ ] Verify the 26.1.2 recipe sync (`synchronizeRecipeSerializer` for crafting and stonecutting recipe serializers) with a
+  client that has Core.
+- Events NeoForge fires that have no Fabric equivalent, marked `// PORT TODO:` in the code (other mods can no longer hook
+  into these paths): `ItemTossEvent` when the player inventory wrapper drops overflow, `PlayerEvent.ItemSmeltedEvent`
+  (cooking upgrade result slot), `LivingEntityUseItemEvent.Finish` (feeding upgrade), `ItemEntityPickupEvent.Post`
+  (magnet upgrade), `ItemStackedOnOtherEvent` (`StorageContainerMenuBase#doClick`), `RenderTooltipEvent.GatherComponents`
+  (`GuiHelper`, `ClientHooks`), `CommonHooks.setCraftingPlayer` (crafting upgrade).
+- `IClientItemExtensions` custom tooltip fonts are ignored (`LargeResultSelector`, `BlockConverterRecipeControl`).
+- The magnet upgrade reads NeoForge's entity persistent data flags (`PreventRemoteMovement`, `AllowMachineMovement`)
+  from entity tags instead (Fabric has no persistent data); mods that set the NBT flags are not honoured.
+- `Capabilities.Item.ENTITY` returns player inventories, villager inventories and `Container` entities only; NeoForge also
+  returns horse inventories and living entity equipment (marked `PORT TODO`).
+- `PortIngredients.dataComponent(strict, stack)` always uses `fabric:components` (no exact match mode); only the recipe viewer
+  display builders use it.
+- `FluidStack` has no per fluid default components (Fabric fluids have none).
+- Public API changes Sophisticated Backpacks has to follow: `ICompat#init()` has no bus parameter; `CompatInfo` takes a
+  Fabric `VersionPredicate`; `ModCoreDataComponents` fields are `DataComponentType`s (no `.get()`); `Slot#getSlotIndex` ->
+  `getContainerSlot`, `isSameInventory` through `IIdentifiedInventorySlot`; `ItemContainerContents#getSlots()` ->
+  `items.size()`; `MutableDataComponentHolder.of(stack)`; menus with extra data open through `PortMenus`.
+- Datagen (`data` package) does not compile on Fabric and is not run; if it is needed later it must be ported to
+  `FabricDataGenerator` (the recipe builders in `crafting` already compile against vanilla `RecipeOutput`).
+- `src/test` needs a Fabric test setup (JUnit and Mockito plus the port layer instead of NeoForge types).
+- REI compat is the least certain part (upstream was unfinished); see the table.

@@ -43,10 +43,11 @@ public class SophisticatedCore implements ModInitializer {
 
 		// FMLConstructModEvent (enqueued work) and FMLCommonSetupEvent
 		CompatRegistry.initCompats();
-		CompatRegistry.setupCompats();
+		// setupCompats runs once all mods are initialized, see SERVER_STARTING below and SophisticatedCoreClient
 
 		ServerLevelEvents.LOAD.register((server, level) -> levelLoaded(level));
 		ServerLifecycleEvents.SERVER_STARTING.register(ServerLifecycleHooks::setCurrentServer);
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> CompatRegistry.setupCompatsOnce());
 		ServerLifecycleEvents.SERVER_STARTED.register(SophisticatedCore::serverStarted);
 		ServerLifecycleEvents.SERVER_STOPPED.register(SophisticatedCore::serverStopped);
 		onResourceReload();
