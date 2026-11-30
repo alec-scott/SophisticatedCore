@@ -27,22 +27,34 @@ public class CompatRegistry {
 		}
 	}
 
-	public static void setupCompats() {
+	public static synchronized void setupCompats() {
 		loadedCompats.values().forEach(compats -> compats.forEach(ICompat::setup));
 	}
 
-	public static void initCompats() {
+	private static final java.util.Set<Supplier<Supplier<ICompat>>> initializedFactories = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+
+	/**
+	 * Instantiates and initializes the compats whose mod is loaded. Every mod that registers compats calls this from its own initializer after
+	 * registering them; a compat that was already initialized is skipped, so Core's compats are not initialized twice.
+	 */
+	public static synchronized void initCompats() {
+		List<ICompat> newCompats = new ArrayList<>();
 		compatFactories.forEach((compatInfo, factories) -> {
 			if (compatInfo.isLoaded()) {
 				factories.forEach(factory -> {
+					if (!initializedFactories.add(factory)) {
+						return;
+					}
 					try {
-						loadedCompats.computeIfAbsent(compatInfo, k -> new ArrayList<>()).add(factory.get().get());
+						ICompat compat = factory.get().get();
+						loadedCompats.computeIfAbsent(compatInfo, k -> new ArrayList<>()).add(compat);
+						newCompats.add(compat);
 					} catch (Exception e) {
 						SophisticatedCore.LOGGER.error("Error instantiating compatibility ", e);
 					}
 				});
 			}
 		});
-		loadedCompats.values().forEach(compats -> compats.forEach(compat -> compat.init()));
+		newCompats.forEach(ICompat::init);
 	}
 }

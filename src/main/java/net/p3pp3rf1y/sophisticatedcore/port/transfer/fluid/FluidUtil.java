@@ -3,6 +3,12 @@ package net.p3pp3rf1y.sophisticatedcore.port.transfer.fluid;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import net.p3pp3rf1y.sophisticatedcore.port.capabilities.Capabilities;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandlerUtil;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.access.ItemAccess;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.resource.ResourceStack;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -61,6 +67,50 @@ public final class FluidUtil {
 			}
 		}
 		return FluidStack.EMPTY;
+	}
+
+	/**
+	 * See NeoForge FluidUtil#interactWithFluidHandler: a player holding a fluid item right-clicks a fluid handler block. First tries to fill the item
+	 * from the block, if that fails it tries to drain the item into the block.
+	 */
+	public static boolean interactWithFluidHandler(Player player, InteractionHand hand, Level level, BlockPos pos, @Nullable Direction side) {
+		ResourceHandler<FluidResource> fluidHandler = Capabilities.Fluid.BLOCK.getCapability(level, pos, side);
+		return fluidHandler != null && interactWithFluidHandler(player, hand, pos, fluidHandler);
+	}
+
+	public static boolean interactWithFluidHandler(Player player, InteractionHand hand, @Nullable BlockPos pos, ResourceHandler<FluidResource> handler) {
+		ItemAccess itemAccess = ItemAccess.forPlayerInteraction(player, hand);
+		ResourceHandler<FluidResource> handHandler = itemAccess.getCapability(Capabilities.Fluid.ITEM);
+		if (handHandler == null) {
+			return false;
+		}
+
+		return moveWithSound(handler, handHandler, player.level(), pos, player, true) != null
+				|| moveWithSound(handHandler, handler, player.level(), pos, player, false) != null;
+	}
+
+	@Nullable
+	private static ResourceStack<FluidResource> moveWithSound(ResourceHandler<FluidResource> from, ResourceHandler<FluidResource> to, Level level,
+			@Nullable BlockPos pos, Player player, boolean pickup) {
+		try (Transaction tx = Transaction.openRoot()) {
+			ResourceStack<FluidResource> moved = ResourceHandlerUtil.moveFirst(from, to, fr -> true, Integer.MAX_VALUE, tx);
+			if (moved != null) {
+				tx.commit();
+				Vec3 position = pos != null ? Vec3.atCenterOf(pos) : new Vec3(player.getX(), player.getY() + 0.5, player.getZ());
+				triggerSoundAndGameEvent(moved.resource(), level, position, player, pickup);
+			}
+			return moved;
+		}
+	}
+
+	/** See NeoForge FluidUtil#triggerSoundAndGameEvent. */
+	public static void triggerSoundAndGameEvent(FluidResource resource, Level level, Vec3 position, @Nullable Player player, boolean pickup) {
+		FluidVariant variant = FluidVariant.of(resource.getFluid(), resource.getComponentsPatch());
+		SoundEvent soundEvent = pickup ? FluidVariantAttributes.getFillSound(variant) : FluidVariantAttributes.getEmptySound(variant);
+		if (soundEvent != null) {
+			level.playSound(null, position.x, position.y, position.z, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+		}
+		level.gameEvent(player, pickup ? GameEvent.FLUID_PICKUP : GameEvent.FLUID_PLACE, position);
 	}
 
 	public static boolean tryPlaceFluid(FluidResource resource, @Nullable Player player, Level level, InteractionHand hand, BlockPos pos) {

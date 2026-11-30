@@ -52,6 +52,23 @@ public class ContextKeyMapping extends KeyMapping {
 		return keyCode != InputConstants.UNKNOWN && keyCode.equals(net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(mapping));
 	}
 
+	/** Whether the conflict context and the modifier of this mapping are active right now. */
+	public boolean isContextAndModifierActive() {
+		return getKeyConflictContext().isActive() && getKeyModifier().isActive(getKeyConflictContext());
+	}
+
+	/**
+	 * NeoForge KeyMapping#consumeClick for mappings polled each tick: vanilla counts the clicks regardless of context and modifier here, so all pending
+	 * clicks are consumed and the click only counts when the context and modifier are active.
+	 */
+	public boolean consumeContextClick() {
+		boolean clicked = false;
+		while (consumeClick()) {
+			clicked = true;
+		}
+		return clicked && isContextAndModifierActive();
+	}
+
 	public boolean isActiveAndMatches(InputConstants.Key keyCode) {
 		return keyCode != InputConstants.UNKNOWN && keyCode.equals(getKey()) && getKeyConflictContext().isActive()
 				&& getKeyModifier().isActive(getKeyConflictContext());

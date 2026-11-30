@@ -93,6 +93,15 @@ public final class ItemResource implements Resource, DataComponentHolder {
       return this.innerStack.is(item.asItem());
    }
 
+   public boolean is(net.minecraft.tags.TagKey<Item> tag) {
+      return this.innerStack.is(tag);
+   }
+
+   /** NeoForge ItemResource#test: whether the stack of this resource satisfies the predicate. */
+   public boolean test(java.util.function.Predicate<ItemStack> predicate) {
+      return predicate.test(this.innerStack);
+   }
+
    public boolean isComponentsPatchEmpty() {
       return this.innerStack.getComponentsPatch().isEmpty();
    }

@@ -7,12 +7,14 @@
     "MixinAllay",
     "MixinItemStack",
     "MixinServerPlayer",
-    "MixinMappedRegistry"
+    "MixinMappedRegistry",
+    "MixinResultSlot"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
-    "MixinParrot"
+    "MixinParrot",
+    "client.MixinAbstractContainerScreen"
   ]
 }
