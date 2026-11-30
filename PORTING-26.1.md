@@ -170,7 +170,7 @@ is absent. The dedicated server was started with none of the optional mods prese
   `ItemStack#finishUsingItem`), `ItemEntityPickupEvent.Post` (magnet calls `Player#take`, `awardStat`, `onItemPickup` as
   `ItemEntity#playerTouch`), `ItemStackedOnOtherEvent` (`overrideStackedOnOther` / `overrideOtherStackedOnMe`).
 - The magnet upgrade reads `PreventRemoteMovement` and `AllowMachineMovement` from entity tags and from
-  `Entity#getPersistentData()` when another mod injects it (AE2: Fabricated); found once by reflection, absent is fine.
+  `Entity#getPersistentData()` when another mod injects it (checked 2026-11-30: AE2: Fabricated only adds it to block entities, and no mod in the pack adds it to entities, so in practice the entity tags are what count); found once by reflection, absent is fine.
 - `Capabilities.Item.ENTITY` follows NeoForge `CapabilityHooks`: players, `Container` entities (chest boats, chest and hopper
   minecarts), `AbstractHorse` inventories, and hands plus armor equipment of any other `LivingEntity`. Villagers now get
   equipment like on NeoForge (previously their inventory). `ENTITY_AUTOMATION` is not ported (Core does not use it).
