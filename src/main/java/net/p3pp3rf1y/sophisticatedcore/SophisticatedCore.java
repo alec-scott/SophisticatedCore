@@ -47,7 +47,11 @@ public class SophisticatedCore implements ModInitializer {
 		CompatRegistry.initCompats();
 		// setupCompats runs once all mods are initialized, see SERVER_STARTING below and SophisticatedCoreClient
 
-		ServerLevelEvents.LOAD.register((server, level) -> levelLoaded(level));
+		ServerLevelEvents.LOAD.register((server, level) -> {
+			// the level can load before SERVER_STARTING: the server cache is picked by the level side (RecipeHelper#setLevel)
+			ServerLifecycleHooks.setCurrentServer(server);
+			levelLoaded(level);
+		});
 		ServerLifecycleEvents.SERVER_STARTING.register(ServerLifecycleHooks::setCurrentServer);
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> CompatRegistry.setupCompatsOnce());
 		ServerLifecycleEvents.SERVER_STARTED.register(SophisticatedCore::serverStarted);

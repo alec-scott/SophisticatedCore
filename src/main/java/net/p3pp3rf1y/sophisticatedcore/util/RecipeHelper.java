@@ -49,7 +49,7 @@ public class RecipeHelper {
 	}
 
 	public static void setLevel(Level l) {
-		getCache().setLevel(l);
+		getCache(l.isClientSide()).setLevel(l);
 	}
 
 	public static void clearListeners() {
@@ -58,6 +58,19 @@ public class RecipeHelper {
 
 	private static void runOnCache(Consumer<RecipeCache> consumer) {
 		consumer.accept(getCache());
+	}
+
+	private static RecipeCache getCache(boolean client) {
+		if (client) {
+			if (clientCache == null) {
+				clientCache = new RecipeCache();
+			}
+			return clientCache;
+		}
+		if (serverCache == null) {
+			serverCache = new RecipeCache();
+		}
+		return serverCache;
 	}
 
 	private static RecipeCache getCache() {
