@@ -3,21 +3,18 @@ package net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.rei;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCraftingDisplay;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.common.CraftingDisplaySpec;
 import net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.common.CraftingDisplayVariant;
 
 import java.util.List;
 import java.util.Optional;
 
-public class CraftingSpecReiDisplay extends DefaultCraftingDisplay<Recipe<?>> {
+public class CraftingSpecReiDisplay extends DefaultCraftingDisplay {
 	private final CraftingDisplaySpec spec;
 
-	@SuppressWarnings("unchecked")
 	public CraftingSpecReiDisplay(CraftingDisplaySpec spec, List<CraftingDisplayVariant> variants) {
 		super(getInputs(spec, variants), List.of(EntryIngredients.ofItemStacks(spec.getOutputStacks(variants))),
-				Optional.of((RecipeHolder<Recipe<?>>) (RecipeHolder<?>) spec.recipeHolder(variants.getFirst())));
+				Optional.of(spec.recipeHolder(variants.getFirst()).id().identifier()));
 		this.spec = spec;
 	}
 
@@ -41,6 +38,12 @@ public class CraftingSpecReiDisplay extends DefaultCraftingDisplay<Recipe<?>> {
 	@Override
 	public int getInputHeight(int craftingWidth, int craftingHeight) {
 		return spec.shapeless() ? (int) Math.ceil(getInputEntries().size() / (double) getInputWidth(craftingWidth, craftingHeight)) : spec.height();
+	}
+
+	@Override
+	public me.shedaniel.rei.api.common.display.DisplaySerializer<? extends me.shedaniel.rei.api.common.display.Display> getSerializer() {
+		// client side only display
+		return null;
 	}
 
 	@Override

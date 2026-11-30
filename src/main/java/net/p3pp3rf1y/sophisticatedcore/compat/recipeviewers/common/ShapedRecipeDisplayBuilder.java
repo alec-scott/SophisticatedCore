@@ -60,7 +60,7 @@ public abstract class ShapedRecipeDisplayBuilder<R> implements IRecipeDisplayBui
 		if (ingredient.getCustomIngredient() != null && !tryDefineDisplayStacks(ingredient)) {
 			define(HolderSet.direct(ingredient.getCustomIngredient().items().toList()));
 		} else {
-			define(ingredient.getValues());
+			define(ingredient.values);
 		}
 		return this;
 	}

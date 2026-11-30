@@ -15,6 +15,6 @@ final class SyntheticDisplayComponents {
 	}
 
 	static boolean hasAny(ItemStack stack) {
-		return COMPONENTS.stream().anyMatch(component -> stack.has(component.get()));
+		return COMPONENTS.stream().anyMatch(stack::has);
 	}
 }

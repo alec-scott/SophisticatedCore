@@ -43,6 +43,7 @@ public class CommonEventHandler {
 		ServerTickEvents.START_LEVEL_TICK.register(MagnetUpgradeWrapper::globalPostTick);
 		ServerLevelEvents.UNLOAD.register((server, level) -> MagnetUpgradeWrapper.onWorldUnload());
 		ServerLevelEvents.UNLOAD.register((server, level) -> CoreFakePlayer.onDimensionUnload(level));
+		net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer.register(net.p3pp3rf1y.sophisticatedcore.port.crafting.CustomDisplayIngredient.SERIALIZER);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onPlayerLoggedIn(handler.getPlayer()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> onPlayerLoggedOut(handler.getPlayer()));
 		PortEvents.ITEM_CRAFTED.register(CommonEventHandler::onEnderLinkCrafted);

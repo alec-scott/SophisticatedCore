@@ -13,7 +13,10 @@
   "environment": "*",
   "entrypoints": {
     "main": ["net.p3pp3rf1y.sophisticatedcore.SophisticatedCore"],
-    "client": ["net.p3pp3rf1y.sophisticatedcore.SophisticatedCoreClient"]
+    "client": ["net.p3pp3rf1y.sophisticatedcore.SophisticatedCoreClient"],
+    "jei_mod_plugin": ["net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.jei.CoreJeiPlugin"],
+    "rei_client": ["net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.rei.CoreReiClientPlugin"],
+    "rei_common": ["net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.rei.CoreReiCommonPlugin"]
   },
   "accessWidener": "sophisticatedcore.accesswidener",
   "mixins": [
@@ -27,5 +30,16 @@
     "forgeconfigapiport": ">=${forgeconfigapiport_version}",
     "java": ">=25"
   },
-  "suggests": { "jei": "*", "create": "*", "trinkets": "*" }
+  "suggests": {
+    "jei": "*",
+    "roughlyenoughitems": "*",
+    "create": "*",
+    "trinkets": "*",
+    "craftingtweaks": "*",
+    "trashslot": "*",
+    "mousetweaks": "*",
+    "iris": "*",
+    "itemborders": "*",
+    "openpartiesandclaims": "*"
+  }
 }

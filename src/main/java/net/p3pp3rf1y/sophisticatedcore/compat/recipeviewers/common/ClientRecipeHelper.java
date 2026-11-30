@@ -13,8 +13,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
-import net.neoforged.neoforge.common.crafting.IngredientType;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.p3pp3rf1y.sophisticatedcore.crafting.IWrapperRecipe;
 import net.p3pp3rf1y.sophisticatedcore.util.RecipeHelper;
 import org.jetbrains.annotations.Nullable;
@@ -178,7 +178,7 @@ public class ClientRecipeHelper {
 		return ResourceKey.create(Registries.RECIPE, id);
 	}
 
-	private record EmptyDisplayIngredient() implements ICustomIngredient {
+	private record EmptyDisplayIngredient() implements CustomIngredient {
 		@Override
 		public boolean test(ItemStack stack) {
 			return stack.isEmpty();
@@ -190,13 +190,14 @@ public class ClientRecipeHelper {
 		}
 
 		@Override
-		public boolean isSimple() {
-			return true;
+		public boolean requiresTesting() {
+			return false;
 		}
 
 		@Override
-		public @Nullable IngredientType<?> getType() {
-			return null;
+		public CustomIngredientSerializer<?> getSerializer() {
+			// display only: this ingredient is never serialized
+			return net.p3pp3rf1y.sophisticatedcore.port.crafting.CustomDisplayIngredient.SERIALIZER;
 		}
 
 		@Override

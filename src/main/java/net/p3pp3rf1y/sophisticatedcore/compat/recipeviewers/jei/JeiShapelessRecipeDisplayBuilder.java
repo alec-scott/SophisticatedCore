@@ -11,9 +11,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.crafting.CompoundIngredient;
-import net.neoforged.neoforge.common.crafting.CustomDisplayIngredient;
-import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.p3pp3rf1y.sophisticatedcore.port.crafting.CustomDisplayIngredient;
+import net.p3pp3rf1y.sophisticatedcore.port.crafting.PortIngredients;
 import net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.common.ShapelessRecipeDisplayBuilder;
 
 import java.util.ArrayList;
@@ -43,7 +42,7 @@ public class JeiShapelessRecipeDisplayBuilder extends ShapelessRecipeDisplayBuil
 
 	@Override
 	public ShapelessRecipeDisplayBuilder<CraftingRecipe> requires(ItemStack itemStack) {
-		return requires(CustomDisplayIngredient.of(DataComponentIngredient.of(true, itemStack),
+		return requires(CustomDisplayIngredient.of(PortIngredients.dataComponent(true, itemStack),
 				new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(itemStack))));
 	}
 
@@ -59,10 +58,10 @@ public class JeiShapelessRecipeDisplayBuilder extends ShapelessRecipeDisplayBuil
 		}
 
 		if (itemStacks.size() == 1) {
-			return DataComponentIngredient.of(true, itemStacks.getFirst());
+			return PortIngredients.dataComponent(true, itemStacks.getFirst());
 		}
 
-		return CompoundIngredient.of(itemStacks.stream().map(stack -> DataComponentIngredient.of(true, stack)).toArray(Ingredient[]::new));
+		return PortIngredients.compound(itemStacks.stream().map(stack -> PortIngredients.dataComponent(true, stack)).toArray(Ingredient[]::new));
 	}
 
 	@Override

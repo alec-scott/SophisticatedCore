@@ -30,7 +30,7 @@ public abstract class ShapelessRecipeDisplayBuilder<R> implements IRecipeDisplay
 			}
 			requires(HolderSet.direct(ingredient.getCustomIngredient().items().toList()));
 		} else {
-			requires(ingredient.getValues());
+			requires(ingredient.values);
 		}
 
 		return this;

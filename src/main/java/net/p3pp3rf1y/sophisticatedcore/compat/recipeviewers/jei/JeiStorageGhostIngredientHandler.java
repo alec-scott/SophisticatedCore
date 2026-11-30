@@ -3,7 +3,8 @@ package net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.jei;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
-import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.fabric.constants.FabricTypes;
+import mezz.jei.api.fabric.ingredients.fluids.IJeiFluidIngredient;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.world.inventory.Slot;
 import net.p3pp3rf1y.sophisticatedcore.port.capabilities.Capabilities;
@@ -56,15 +57,20 @@ public class JeiStorageGhostIngredientHandler<S extends StorageScreenBase<?>> im
 					}
 				}));
 			});
-		} else if (ingredient.getType() == NeoForgeTypes.FLUID_STACK) {
+		} else if (ingredient.getType() == FabricTypes.FLUID_STACK) {
 			gui.getUpgradeSettingsControl().getOpenTab().filter(tab -> tab instanceof PumpUpgradeTab.Advanced).map(PumpUpgradeTab.Advanced.class::cast)
-					.ifPresent(pumpUpgradeTab -> NeoForgeTypes.FLUID_STACK.castIngredient(ingredient.getIngredient())
-							.ifPresent(ghostFluid -> addFluidTargets(pumpUpgradeTab, ghostFluid, targets)));
+					.ifPresent(pumpUpgradeTab -> FabricTypes.FLUID_STACK.castIngredient(ingredient.getIngredient())
+							.map(JeiStorageGhostIngredientHandler::toFluidStack).ifPresent(ghostFluid -> addFluidTargets(pumpUpgradeTab, ghostFluid, targets)));
 			gui.getUpgradeSettingsControl().getOpenTab().filter(tab -> tab instanceof VoidUpgradeTab).map(VoidUpgradeTab.class::cast)
-					.ifPresent(voidUpgradeTab -> NeoForgeTypes.FLUID_STACK.castIngredient(ingredient.getIngredient())
-							.ifPresent(ghostFluid -> addVoidFluidTargets(gui, voidUpgradeTab, ghostFluid, targets)));
+					.ifPresent(voidUpgradeTab -> FabricTypes.FLUID_STACK.castIngredient(ingredient.getIngredient())
+							.map(JeiStorageGhostIngredientHandler::toFluidStack).ifPresent(ghostFluid -> addVoidFluidTargets(gui, voidUpgradeTab, ghostFluid, targets)));
 		}
 		return targets;
+	}
+
+	// JEI Fabric fluid ingredients are Fabric variants with an amount in droplets (81 per mB)
+	private static FluidStack toFluidStack(IJeiFluidIngredient ingredient) {
+		return new FluidStack(ingredient.getFluidVariant().getFluid(), (int) Math.max(1, ingredient.getAmount() / 81), ingredient.getFluidVariant().getComponentsPatch());
 	}
 
 	private <I> void addFluidTargets(PumpUpgradeTab.Advanced pumpUpgradeTab, FluidStack ghostFluid, List<Target<I>> targets) {

@@ -2,7 +2,7 @@
 
 @ParametersAreNonnullByDefault
 @NullMarked
-package net.p3pp3rf1y.sophisticatedcore.compat.curios;
+package net.p3pp3rf1y.sophisticatedcore.compat.trinkets;
 
 import org.jspecify.annotations.NullMarked;
 

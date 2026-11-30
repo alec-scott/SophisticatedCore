@@ -13,6 +13,6 @@ public class ItemBordersCompatClient {
 	}
 
 	private static void renderItemBorder(GuiGraphicsExtractor guiGraphics, Slot slot) {
-		// ItemBorders.renderBorder(guiGraphics.pose(), slot); //TODO readd this when ItemBorders ports to current version
+		com.anthonyhilyard.itemborders.ItemBorders.renderBorder(guiGraphics, slot);
 	}
 }

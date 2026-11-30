@@ -12,7 +12,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
-import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
+import net.p3pp3rf1y.sophisticatedcore.port.crafting.PortIngredients;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -96,7 +96,7 @@ public record CraftingDisplaySpec(Identifier id, boolean shapeless, int width, i
 	}
 
 	private static Ingredient ingredientForStack(ItemStack stack) {
-		return stack.getComponentsPatch().isEmpty() ? Ingredient.of(stack.getItem()) : DataComponentIngredient.of(false, stack);
+		return stack.getComponentsPatch().isEmpty() ? Ingredient.of(stack.getItem()) : PortIngredients.dataComponent(false, stack);
 	}
 
 	private static List<ItemStack> ingredientStacks(Ingredient ingredient) {

@@ -1,15 +1,13 @@
 package net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.rei;
 
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.compat.ICompat;
 import net.p3pp3rf1y.sophisticatedcore.compat.recipeviewers.common.CommonPayloads;
+import net.p3pp3rf1y.sophisticatedcore.port.net.PayloadRegistrar;
 
 public class ReiCompat implements ICompat {
 	@Override
-	public void init(IEventBus modBus) {
-		modBus.addListener(this::registerPackets);
+	public void init() {
+		registerPackets();
 	}
 
 	@Override
@@ -17,10 +15,9 @@ public class ReiCompat implements ICompat {
 		// noop
 	}
 
-	private void registerPackets(final RegisterPayloadHandlersEvent event) {
-		final PayloadRegistrar registrar = event.registrar(SophisticatedCore.MOD_ID).versioned(SophisticatedCore.getNetworkProtocolVersion());
-		registrar.optional().playToServer(ReiTransferRecipePayload.TYPE, ReiTransferRecipePayload.STREAM_CODEC, ReiTransferRecipePayload::handlePayload);
+	private void registerPackets() {
+		PayloadRegistrar.playToServer(ReiTransferRecipePayload.TYPE, ReiTransferRecipePayload.STREAM_CODEC, ReiTransferRecipePayload::handlePayload);
 
-		CommonPayloads.registerPackets(registrar);
+		CommonPayloads.registerPackets();
 	}
 }
