@@ -33,9 +33,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.p3pp3rf1y.sophisticatedcore.port.net.ClientPacketDistributor;
-import net.neoforged.neoforge.common.NeoForge;
 import net.p3pp3rf1y.sophisticatedcore.Config;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.api.InventoryLayout;
@@ -394,7 +392,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 		int numberOfVisibleRows = getNumberOfVisibleRows();
 		if (numberOfVisibleRows < getMenu().getNumberOfRows()) {
 			inventoryScrollPanel = new InventoryScrollPanel(Minecraft.getInstance(), this, 0, getMenu().getNumberOfStorageInventorySlots(), getSlotsOnLine(),
-					numberOfVisibleRows * 18, getGuiTop() + 17, getGuiLeft() + 7);
+					numberOfVisibleRows * 18, topPos + 17, leftPos + 7);
 			addRenderableWidget(inventoryScrollPanel);
 			inventoryScrollPanel.updateSlotsPosition();
 		} else {
@@ -616,7 +614,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 
 		extractLabels(guiGraphics, mouseX, mouseY);
 		// noinspection UnstableApiUsage
-		NeoForge.EVENT_BUS.post(new ContainerScreenEvent.Render.Foreground(this, guiGraphics, mouseX, mouseY));
+		net.p3pp3rf1y.sophisticatedcore.port.client.ClientPortEvents.CONTAINER_SCREEN_FOREGROUND.invoker().onForeground(this, guiGraphics, mouseX, mouseY);
 
 		pose.popMatrix();
 
@@ -935,7 +933,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 	private void drawSlotOverlays(GuiGraphicsExtractor guiGraphics) {
 		Matrix3x2fStack pose = guiGraphics.pose();
 		pose.pushMatrix();
-		pose.translate(getGuiLeft(), getGuiTop());
+		pose.translate(leftPos, topPos);
 		for (int slotNumber = 0; slotNumber < menu.getNumberOfStorageInventorySlots(); slotNumber++) {
 			List<Integer> colors = menu.getSlotOverlayColors(slotNumber);
 			if (!colors.isEmpty()) {
@@ -1085,7 +1083,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 
 	private void tryQuickMoveSlot(int button, Slot slot, Slot slot2) {
 		// noinspection ConstantConditions - by this point minecraft isn't null
-		if (slot2.mayPickup(minecraft.player) && slot2.hasItem() && slot2.isSameInventory(slot)) {
+		if (slot2.mayPickup(minecraft.player) && slot2.hasItem() && net.p3pp3rf1y.sophisticatedcore.port.util.IIdentifiedInventorySlot.isSameInventory(slot2, slot)) {
 			ItemStack slotItem = slot2.getItem();
 			if (ItemStack.isSameItemSameComponents(lastQuickMoved, slotItem)) {
 				if (menu.isStorageInventorySlot(slot2.index) && slotItem.getCount() > slotItem.getMaxStackSize()) {
@@ -1191,7 +1189,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 			return true;
 		} else {
 			InputConstants.Key mouseKey = InputConstants.Type.MOUSE.getOrCreate(event.button());
-			boolean flag = this.minecraft.options.keyPickItem.isActiveAndMatches(mouseKey);
+			boolean flag = net.p3pp3rf1y.sophisticatedcore.port.client.ContextKeyMapping.isActiveAndMatches(this.minecraft.options.keyPickItem, mouseKey);
 			Slot slot = this.getHoveredSlot(event.x(), event.y());
 			this.doubleclick = this.lastClickSlot == slot && doubleClicked;
 			this.skipNextRelease = false;
@@ -1230,7 +1228,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 						}
 					} else if (!this.isQuickCrafting) {
 						if (this.menu.getCarried().isEmpty()) {
-							if (this.minecraft.options.keyPickItem.isActiveAndMatches(mouseKey)) {
+							if (net.p3pp3rf1y.sophisticatedcore.port.client.ContextKeyMapping.isActiveAndMatches(this.minecraft.options.keyPickItem, mouseKey)) {
 								this.slotClicked(slot, k, event.button(), ContainerInput.CLONE);
 							} else {
 								boolean flag2 = k != -999 && event.hasShiftDown();
@@ -1254,7 +1252,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 								this.quickCraftingType = 0;
 							} else if (event.button() == 1) {
 								this.quickCraftingType = 1;
-							} else if (this.minecraft.options.keyPickItem.isActiveAndMatches(mouseKey)) {
+							} else if (net.p3pp3rf1y.sophisticatedcore.port.client.ContextKeyMapping.isActiveAndMatches(this.minecraft.options.keyPickItem, mouseKey)) {
 								this.quickCraftingType = 2;
 							}
 						}
@@ -1433,7 +1431,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 		menu.getErrorUpgradeSlotChangeResult().ifPresent(upgradeSlotChangeResult -> upgradeSlotChangeResult.getErrorMessage().ifPresent(overlayErrorMessage -> {
 			Matrix3x2fStack pose = guiGraphics.pose();
 			pose.pushMatrix();
-			pose.translate(getGuiLeft(), getGuiTop());
+			pose.translate(leftPos, topPos);
 			upgradeSlotChangeResult.errorUpgradeSlots().forEach(slotIndex -> {
 				Slot upgradeSlot = menu.getSlot(menu.getFirstUpgradeSlot() + slotIndex);
 				extractSlotOverlay(guiGraphics, upgradeSlot, ERROR_SLOT_COLOR);
@@ -1537,7 +1535,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 
 	@Override
 	public int getTopY() {
-		return getGuiTop();
+		return topPos;
 	}
 
 	@Override
@@ -1549,7 +1547,7 @@ public abstract class StorageScreenBase<S extends StorageContainerMenuBase<?>> e
 
 	@Override
 	public int getLeftX() {
-		return getGuiLeft();
+		return leftPos;
 	}
 
 	@Override

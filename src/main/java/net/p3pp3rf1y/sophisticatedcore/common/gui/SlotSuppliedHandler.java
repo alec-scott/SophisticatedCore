@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
-public class SlotSuppliedHandler extends Slot {
+public class SlotSuppliedHandler extends Slot implements net.p3pp3rf1y.sophisticatedcore.port.util.IIdentifiedInventorySlot {
 	private static final Container emptyInventory = new SimpleContainer(0);
 	private @Nullable ItemStack cachedReturnedStack = null;
 	private @Nullable ItemStack lastHandlerStack = null;
@@ -87,13 +87,11 @@ public class SlotSuppliedHandler extends Slot {
 		return itemHandlerSupplier.get().getCapacityAsInt(slot, ItemResource.EMPTY);
 	}
 
-	@Override
-	public int getSlotIndex() {
+		public int getContainerSlot() {
 		return slot;
 	}
 
-	@Override
-	public boolean isSameInventory(Slot other) {
+		public boolean isSameInventory(Slot other) {
 		return other instanceof SlotSuppliedHandler rhs && rhs.itemHandlerSupplier.get() == this.itemHandlerSupplier.get();
 	}
 }

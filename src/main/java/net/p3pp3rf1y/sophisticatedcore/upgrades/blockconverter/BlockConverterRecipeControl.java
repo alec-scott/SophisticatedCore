@@ -14,7 +14,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.Button;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.ButtonDefinition;
@@ -95,10 +94,10 @@ public abstract class BlockConverterRecipeControl<R extends SingleItemRecipe, RC
 
 	public void moveSlotsToView() {
 		Slot inputSlot = container.getInputSlot();
-		inputSlot.x = x + getResultAreaCenteredX(16) - screen.getGuiLeft();
-		inputSlot.y = y - screen.getGuiTop() + 1;
+		inputSlot.x = x + getResultAreaCenteredX(16) - screen.leftPos;
+		inputSlot.y = y - screen.topPos + 1;
 		Slot outputSlot = container.getOutputSlot();
-		outputSlot.x = x + getResultAreaCenteredX(16) - screen.getGuiLeft();
+		outputSlot.x = x + getResultAreaCenteredX(16) - screen.leftPos;
 		outputSlot.y = inputSlot.y + INPUT_SLOT_HEIGHT + SPACING + LIST_BACKGROUND.getHeight() + SPACING + 4;
 	}
 
@@ -254,8 +253,8 @@ public abstract class BlockConverterRecipeControl<R extends SingleItemRecipe, RC
 	}
 
 	private void extractTooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
-		Font font = IClientItemExtensions.of(itemStack).getFont(itemStack, IClientItemExtensions.FontContext.TOOLTIP);
-		guiGraphics.setComponentTooltipForNextFrame((font == null ? this.font : font), Screen.getTooltipFromItem(minecraft, itemStack), mouseX, mouseY);
+		// PORT NOTE: NeoForge IClientItemExtensions custom tooltip fonts have no Fabric equivalent, the default font is used
+		guiGraphics.setComponentTooltipForNextFrame(this.font, Screen.getTooltipFromItem(minecraft, itemStack), mouseX, mouseY);
 	}
 
 	private void onInventoryUpdate() {

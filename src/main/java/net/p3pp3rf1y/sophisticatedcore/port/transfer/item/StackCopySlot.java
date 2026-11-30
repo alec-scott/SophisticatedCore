@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 public abstract class StackCopySlot extends Slot {
    private static final Container EMPTY_INVENTORY = new SimpleContainer(0);
    @Nullable
-   private ItemStack cachedReturnedStack = null;
+   protected ItemStack cachedReturnedStack = null;
 
    public StackCopySlot(int slot, int x, int y) {
       super(EMPTY_INVENTORY, slot, x, y);

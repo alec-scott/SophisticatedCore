@@ -224,7 +224,7 @@ public class PumpUpgradeWrapper extends UpgradeWrapperBase<PumpUpgradeWrapper, P
 			if (block instanceof BucketPickup bucketPickup) {
 				return pickupBlock(level, pos, storageFluidHandler, bucketPickup, fluidState, state, player);
 			}
-			ResourceHandler<FluidResource> fluidHandler = level.getCapability(Capabilities.Fluid.BLOCK, pos, null);
+			ResourceHandler<FluidResource> fluidHandler = Capabilities.Fluid.BLOCK.getCapability(level, pos, null);
 			if (fluidHandler == null) {
 				return false;
 			}

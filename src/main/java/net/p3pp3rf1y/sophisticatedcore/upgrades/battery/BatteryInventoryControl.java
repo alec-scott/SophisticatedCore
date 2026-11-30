@@ -77,8 +77,8 @@ public class BatteryInventoryControl extends UpgradeInventoryControlBase {
 
 	@Override
 	public void extractTooltip(StorageScreenBase<?> screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-		int screenX = screen.getGuiLeft() + pos.x() + 10;
-		int screenY = screen.getGuiTop() + pos.y() + 1;
+		int screenX = screen.leftPos + pos.x() + 10;
+		int screenY = screen.topPos + pos.y() + 1;
 		if (mouseX >= screenX && mouseX < screenX + 16 && mouseY >= screenY && mouseY < screenY + height - 2) {
 			int energyStored = container.getEnergyStored();
 			int maxEnergyStored = container.getMaxEnergyStored();

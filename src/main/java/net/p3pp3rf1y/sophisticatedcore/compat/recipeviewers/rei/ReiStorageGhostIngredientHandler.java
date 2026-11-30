@@ -68,7 +68,7 @@ public class ReiStorageGhostIngredientHandler<S extends StorageScreenBase<?>> im
 						targets.add(new ReiGhostTarget() {
 							@Override
 							public VoxelShape bounds() {
-								return DraggableBoundsProvider.fromRectangle(new Rectangle(screen.getGuiLeft() + s.x, screen.getGuiTop() + s.y, 17, 17));
+								return DraggableBoundsProvider.fromRectangle(new Rectangle(screen.leftPos + s.x, screen.topPos + s.y, 17, 17));
 							}
 
 							@Override

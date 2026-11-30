@@ -25,6 +25,11 @@ public final class PortEvents {
    }
 
    @FunctionalInterface
+   public interface ItemCrafted {
+      void onCrafted(Player player, ItemStack crafting, Container craftMatrix);
+   }
+
+   @FunctionalInterface
    public interface ItemToss {
       void onToss(Player player, ItemEntity itemEntity);
    }

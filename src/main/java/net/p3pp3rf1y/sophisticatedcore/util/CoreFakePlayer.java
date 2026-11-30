@@ -6,8 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.level.LevelEvent;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;

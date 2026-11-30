@@ -12,7 +12,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.ClientHooks;
+import net.p3pp3rf1y.sophisticatedcore.port.client.ClientHooks;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.IForegroundRenderable;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeSettingsTab;
@@ -255,8 +255,8 @@ public class CraftingUpgradeTab extends UpgradeSettingsTab<CraftingUpgradeContai
 	protected void moveSlotsToTab() {
 		int slotNumber = 0;
 		for (Slot slot : getContainer().getSlots()) {
-			slot.x = x + 3 + craftingUIAddition.getWidth() - screen.getGuiLeft() + 1 + (slotNumber % 3) * 18;
-			slot.y = y + 44 - screen.getGuiTop() + 1 + (slotNumber / 3) * 18;
+			slot.x = x + 3 + craftingUIAddition.getWidth() - screen.leftPos + 1 + (slotNumber % 3) * 18;
+			slot.y = y + 44 - screen.topPos + 1 + (slotNumber / 3) * 18;
 			slotNumber++;
 			if (slotNumber >= 9) {
 				break;
@@ -264,8 +264,8 @@ public class CraftingUpgradeTab extends UpgradeSettingsTab<CraftingUpgradeContai
 		}
 
 		Slot craftingSlot = getContainer().getSlots().get(9);
-		craftingSlot.x = x + 3 + craftingUIAddition.getWidth() - screen.getGuiLeft() + 19;
-		craftingSlot.y = y + 44 - screen.getGuiTop() + 72;
+		craftingSlot.x = x + 3 + craftingUIAddition.getWidth() - screen.leftPos + 19;
+		craftingSlot.y = y + 44 - screen.topPos + 72;
 
 		craftingUIAddition.onCraftingSlotsDisplayed(getContainer().getSlots());
 	}

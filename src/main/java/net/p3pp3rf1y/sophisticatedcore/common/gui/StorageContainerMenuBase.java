@@ -25,12 +25,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.p3pp3rf1y.sophisticatedcore.port.util.ObfuscationReflectionHelper;
 import net.p3pp3rf1y.sophisticatedcore.port.net.ClientPacketDistributor;
-import net.neoforged.neoforge.common.CommonHooks;
 import net.p3pp3rf1y.sophisticatedcore.port.net.PacketDistributor;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandler;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.transaction.Transaction;
-import net.neoforged.neoforge.world.inventory.StackCopySlot;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.StackCopySlot;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.api.InventoryLayout;
@@ -1319,8 +1318,7 @@ public abstract class StorageContainerMenuBase<S extends IStorageWrapper> extend
 				ItemStack slotStack = slot7.getItem();
 				ItemStack carriedStack = getCarried();
 				player.updateTutorialInventoryAction(carriedStack, slotStack, clickaction);
-				if (!CommonHooks.onItemStackedOn(carriedStack, slotStack, slot7, clickaction, player, SlotAccess.of(this::getCarried, this::setCarried))
-						&& !carriedStack.overrideStackedOnOther(slot7, clickaction, player)
+				if (!carriedStack.overrideStackedOnOther(slot7, clickaction, player)
 						&& !slotStack.overrideOtherStackedOnMe(carriedStack, slot7, clickaction, player, SlotAccess.of(this::getCarried, this::setCarried))) {
 					if (slotStack.isEmpty()) {
 						if (!carriedStack.isEmpty()) {
@@ -1932,7 +1930,7 @@ public abstract class StorageContainerMenuBase<S extends IStorageWrapper> extend
 		// noop by default
 	}
 
-	public class StorageUpgradeSlot extends StackCopySlot {
+	public class StorageUpgradeSlot extends StackCopySlot implements net.p3pp3rf1y.sophisticatedcore.port.util.IIdentifiedInventorySlot {
 		private final int slotIndex;
 
 		public StorageUpgradeSlot(UpgradeHandler upgradeHandler, int slotIndex) {
@@ -1975,7 +1973,7 @@ public abstract class StorageContainerMenuBase<S extends IStorageWrapper> extend
 			if (result.successful() && upgradeContainers.containsKey(slotIndex)) {
 				Set<Integer> errorUpgradeSlots = upgradeContainers.get(slotIndex).getSlots().stream()
 						.filter(slot -> !(slot instanceof IFilterSlot) && shouldSlotItemBeDroppedFromStorage(slot))
-						.map(slot -> slot.getSlotIndex() + getNumberOfUpgradeSlots()).collect(Collectors.toSet());
+						.map(slot -> slot.getContainerSlot() + getNumberOfUpgradeSlots()).collect(Collectors.toSet());
 				if (!errorUpgradeSlots.isEmpty()) {
 					result = UpgradeSlotChangeResult.fail(TranslationHelper.INSTANCE.translError("remove.banned_item"), errorUpgradeSlots,
 							Collections.emptySet(), Collections.emptySet());
@@ -2070,8 +2068,7 @@ public abstract class StorageContainerMenuBase<S extends IStorageWrapper> extend
 			return storageWrapper.getUpgradeHandler();
 		}
 
-		@Override
-		public boolean isSameInventory(Slot other) {
+				public boolean isSameInventory(Slot other) {
 			return other instanceof StorageContainerMenuBase<?>.StorageUpgradeSlot otherSlot && otherSlot.getResourceHandler() == getResourceHandler();
 		}
 	}

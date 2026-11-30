@@ -16,8 +16,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.ContainerScreenEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import net.p3pp3rf1y.sophisticatedcore.api.InventoryLayout;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.InventoryScrollPanel;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.Label;
@@ -94,7 +92,7 @@ public abstract class SettingsScreen extends AbstractContainerScreen<SettingsCon
 		int numberOfVisibleRows = getNumberOfVisibleRows();
 		if (numberOfVisibleRows < getMenu().getNumberOfRows()) {
 			inventoryScrollPanel = new InventoryScrollPanel(Minecraft.getInstance(), this, 0, getMenu().getNumberOfStorageInventorySlots(), getSlotsOnLine(),
-					numberOfVisibleRows * 18, getGuiTop() + 17, getGuiLeft() + 7);
+					numberOfVisibleRows * 18, topPos + 17, leftPos + 7);
 			addRenderableWidget(inventoryScrollPanel);
 			inventoryScrollPanel.updateSlotsPosition();
 		} else {
@@ -193,7 +191,7 @@ public abstract class SettingsScreen extends AbstractContainerScreen<SettingsCon
 		guiGraphics.pose().pushMatrix();
 		guiGraphics.pose().translate(leftPos, topPos);
 		extractLabels(guiGraphics, mouseX, mouseY);
-		NeoForge.EVENT_BUS.post(new ContainerScreenEvent.Render.Foreground(this, guiGraphics, mouseX, mouseY));
+		net.p3pp3rf1y.sophisticatedcore.port.client.ClientPortEvents.CONTAINER_SCREEN_FOREGROUND.invoker().onForeground(this, guiGraphics, mouseX, mouseY);
 		guiGraphics.pose().popMatrix();
 	}
 
@@ -244,7 +242,7 @@ public abstract class SettingsScreen extends AbstractContainerScreen<SettingsCon
 	protected void extractSlot(GuiGraphicsExtractor guiGraphics, Slot slot, int mouseX, int mouseY) {
 		ItemStack itemstack = slot.getItem() != ItemStack.EMPTY
 				? slot.getItem()
-				: settingsTabControl.getSlotStackDisplayOverride(slot.getSlotIndex(), isTemplateLoadHovered());
+				: settingsTabControl.getSlotStackDisplayOverride(slot.getContainerSlot(), isTemplateLoadHovered());
 
 		if (!settingsTabControl.extractGuiItem(guiGraphics, itemstack, slot, isTemplateLoadHovered())) {
 			if (!getMenu().getSlotFilterItem(slot.index).isEmpty()) {
@@ -389,12 +387,12 @@ public abstract class SettingsScreen extends AbstractContainerScreen<SettingsCon
 
 	@Override
 	public int getTopY() {
-		return getGuiTop();
+		return topPos;
 	}
 
 	@Override
 	public int getLeftX() {
-		return getGuiLeft();
+		return leftPos;
 	}
 
 	@Override
@@ -426,7 +424,7 @@ public abstract class SettingsScreen extends AbstractContainerScreen<SettingsCon
 			return true;
 		} else {
 			InputConstants.Key mouseKey = InputConstants.Type.MOUSE.getOrCreate(event.button());
-			boolean flag = this.minecraft.options.keyPickItem.isActiveAndMatches(mouseKey);
+			boolean flag = net.p3pp3rf1y.sophisticatedcore.port.client.ContextKeyMapping.isActiveAndMatches(this.minecraft.options.keyPickItem, mouseKey);
 			Slot slot = this.getHoveredSlot(event.x(), event.y());
 			this.doubleclick = this.lastClickSlot == slot && doubleClicked;
 			this.skipNextRelease = false;
@@ -465,7 +463,7 @@ public abstract class SettingsScreen extends AbstractContainerScreen<SettingsCon
 						}
 					} else if (!this.isQuickCrafting) {
 						if (this.menu.getCarried().isEmpty()) {
-							if (this.minecraft.options.keyPickItem.isActiveAndMatches(mouseKey)) {
+							if (net.p3pp3rf1y.sophisticatedcore.port.client.ContextKeyMapping.isActiveAndMatches(this.minecraft.options.keyPickItem, mouseKey)) {
 								this.slotClicked(slot, k, event.button(), ContainerInput.CLONE);
 							} else {
 								boolean flag2 = k != -999 && event.hasShiftDown();
@@ -489,7 +487,7 @@ public abstract class SettingsScreen extends AbstractContainerScreen<SettingsCon
 								this.quickCraftingType = 0;
 							} else if (event.button() == 1) {
 								this.quickCraftingType = 1;
-							} else if (this.minecraft.options.keyPickItem.isActiveAndMatches(mouseKey)) {
+							} else if (net.p3pp3rf1y.sophisticatedcore.port.client.ContextKeyMapping.isActiveAndMatches(this.minecraft.options.keyPickItem, mouseKey)) {
 								this.quickCraftingType = 2;
 							}
 						}

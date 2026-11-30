@@ -7,7 +7,7 @@ import net.p3pp3rf1y.sophisticatedcore.port.transfer.IndexModifier;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandler;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.transaction.Transaction;
 
-public class ResourceHandlerSlot extends StackCopySlot {
+public class ResourceHandlerSlot extends StackCopySlot implements net.p3pp3rf1y.sophisticatedcore.port.util.IIdentifiedInventorySlot {
    private final ResourceHandler<ItemResource> handler;
    private final IndexModifier<ItemResource> slotModifier;
 

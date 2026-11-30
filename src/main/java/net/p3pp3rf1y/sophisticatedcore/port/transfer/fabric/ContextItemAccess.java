@@ -14,6 +14,10 @@ public final class ContextItemAccess implements ItemAccess {
       this.context = context;
    }
 
+   public ContainerItemContext context() {
+      return this.context;
+   }
+
    @Override
    public ItemResource getResource() {
       return FabricConversions.toResource(this.context.getItemVariant());

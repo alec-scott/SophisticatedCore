@@ -83,8 +83,8 @@ public abstract class JukeboxUpgradeTab extends UpgradeSettingsTab<JukeboxUpgrad
 	protected void moveSlotsToTab() {
 		int slotIndex = 0;
 		for (Slot discSlot : getContainer().getSlots()) {
-			discSlot.x = x - screen.getGuiLeft() + 4 + (slotIndex % slotsInRow) * 18;
-			discSlot.y = y - screen.getGuiTop() + TOP_Y + 1 + (slotIndex / slotsInRow) * 18;
+			discSlot.x = x - screen.leftPos + 4 + (slotIndex % slotsInRow) * 18;
+			discSlot.y = y - screen.topPos + TOP_Y + 1 + (slotIndex / slotsInRow) * 18;
 			slotIndex++;
 		}
 	}

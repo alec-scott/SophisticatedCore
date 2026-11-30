@@ -6,7 +6,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.gui.widget.ScrollPanel;
+import net.p3pp3rf1y.sophisticatedcore.port.client.gui.widget.ScrollPanel;
 import org.joml.Matrix3x2fStack;
 
 import java.util.Optional;

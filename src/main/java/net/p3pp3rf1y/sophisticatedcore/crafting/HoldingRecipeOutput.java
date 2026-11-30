@@ -5,7 +5,6 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Recipe;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import org.jspecify.annotations.Nullable;
 
 public class HoldingRecipeOutput implements RecipeOutput {
@@ -13,7 +12,6 @@ public class HoldingRecipeOutput implements RecipeOutput {
 	private Recipe<?> recipe;
 	@Nullable
 	private AdvancementHolder advancementHolder;
-	private ICondition[] conditions;
 
 	public HoldingRecipeOutput(Advancement.Builder advancement) {
 		this.advancement = advancement;
@@ -30,10 +28,9 @@ public class HoldingRecipeOutput implements RecipeOutput {
 	}
 
 	@Override
-	public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+	public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
 		this.recipe = recipe;
 		this.advancementHolder = advancement;
-		this.conditions = conditions;
 	}
 
 	public Recipe<?> getRecipe() {
@@ -43,9 +40,5 @@ public class HoldingRecipeOutput implements RecipeOutput {
 	@Nullable
 	public AdvancementHolder getAdvancementHolder() {
 		return advancementHolder;
-	}
-
-	public ICondition[] getConditions() {
-		return conditions;
 	}
 }

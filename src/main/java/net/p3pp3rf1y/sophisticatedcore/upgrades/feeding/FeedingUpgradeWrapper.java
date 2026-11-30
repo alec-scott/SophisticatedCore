@@ -13,7 +13,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.p3pp3rf1y.sophisticatedcore.port.capabilities.Capabilities;
-import net.neoforged.neoforge.event.EventHooks;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.init.ModCoreDataComponents;
@@ -98,8 +97,7 @@ public class FeedingUpgradeWrapper extends UpgradeWrapperBase<FeedingUpgradeWrap
 				stack.shrink(1);
 				inventory.setStackInSlot(slot, stack);
 
-				ItemStack resultItem = EventHooks.onItemUseFinish(player, singleItemCopy.copy(), 0,
-						singleItemCopy.getItem().finishUsingItem(singleItemCopy, level, player));
+				ItemStack resultItem = singleItemCopy.getItem().finishUsingItem(singleItemCopy, level, player); // PORT NOTE: NeoForge fires LivingEntityUseItemEvent.Finish here, which has no Fabric equivalent
 				if (!resultItem.isEmpty()) {
 					int inserted = InventoryHelper.insert(inventory, ItemResource.of(resultItem), resultItem.getCount());
 					if (inserted < resultItem.getCount()) {

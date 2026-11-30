@@ -41,7 +41,7 @@ public class InventoryHelper {
 	private static final List<Function<Player, ResourceHandler<ItemResource>>> PLAYER_EQUIPMENT_INVENTORY_PROVIDERS = new ArrayList<>();
 
 	static {
-		registerPlayerInventoryProvider(player -> player.getCapability(Capabilities.Item.ENTITY));
+		registerPlayerInventoryProvider(player -> Capabilities.Item.ENTITY.getCapability(player, null));
 		registerEquipmentInventoryProvider(
 				player -> new CombinedResourceHandler<>(PlayerInventoryWrapper.of(player).getArmorSlots(), PlayerInventoryWrapper.of(player).getHandSlots()));
 	}

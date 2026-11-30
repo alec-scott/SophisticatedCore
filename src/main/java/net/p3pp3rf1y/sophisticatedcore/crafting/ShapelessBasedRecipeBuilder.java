@@ -143,7 +143,9 @@ public class ShapelessBasedRecipeBuilder implements RecipeBuilder {
 				resultTemplate, ingredients);
 		HoldingRecipeOutput holdingRecipeOutput = new HoldingRecipeOutput(recipeOutput.advancement());
 		holdingRecipeOutput.accept(id, compose, advancementBuilder.build(recipeOutput, id, category));
-		recipeOutput.withConditions(new ItemEnabledCondition(result)).accept(id, factory.apply(compose), holdingRecipeOutput.getAdvancementHolder(),
-				holdingRecipeOutput.getConditions());
+		Recipe<?> recipe = factory.apply(compose);
+		// attaches the fabric:load_conditions entry the same way FabricRecipeProvider#withConditions does
+		net.fabricmc.fabric.impl.datagen.FabricDataGenHelper.addConditions(recipe, new net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition[] {new ItemEnabledCondition(result)});
+		recipeOutput.accept(id, recipe, holdingRecipeOutput.getAdvancementHolder());
 	}
 }

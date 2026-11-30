@@ -1,6 +1,5 @@
 package net.p3pp3rf1y.sophisticatedcore.compat.inventorysorter;
 
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.InterModComms;
 import net.neoforged.fml.event.lifecycle.InterModEnqueueEvent;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.FilterSlotItemHandler;

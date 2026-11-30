@@ -164,7 +164,7 @@ public class FilterLogicContainerBase<T extends FilterLogic, S extends Slot> {
 		serverUpdater.sendDataToServer(() -> {
 			CompoundTag tag = new CompoundTag();
 			tag.putBoolean(dataId, value);
-			tag.putString(DATA_COMPONENT_KEY, filterLogic.get().getAttributesComponent().getKey().identifier().toString());
+			tag.putString(DATA_COMPONENT_KEY, net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(filterLogic.get().getAttributesComponent()).toString());
 			return tag;
 		});
 	}
@@ -172,7 +172,7 @@ public class FilterLogicContainerBase<T extends FilterLogic, S extends Slot> {
 	protected void sendDataToServer(Supplier<CompoundTag> dataSupplier) {
 		serverUpdater.sendDataToServer(() -> {
 			CompoundTag tag = dataSupplier.get();
-			tag.putString(DATA_COMPONENT_KEY, filterLogic.get().getAttributesComponent().getKey().identifier().toString());
+			tag.putString(DATA_COMPONENT_KEY, net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(filterLogic.get().getAttributesComponent()).toString());
 			return tag;
 		});
 	}
@@ -242,10 +242,10 @@ public class FilterLogicContainerBase<T extends FilterLogic, S extends Slot> {
 
 	protected boolean isDifferentFilterLogicsData(CompoundTag data) {
 		return data.contains(DATA_COMPONENT_KEY)
-				&& !filterLogic.get().getAttributesComponent().getKey().identifier().toString().equals(data.getStringOr(DATA_COMPONENT_KEY, ""));
+				&& !net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(filterLogic.get().getAttributesComponent()).toString().equals(data.getStringOr(DATA_COMPONENT_KEY, ""));
 	}
 
-	public class TagSelectionSlot extends Slot implements IFilterSlot {
+	public class TagSelectionSlot extends Slot implements IFilterSlot, net.p3pp3rf1y.sophisticatedcore.port.util.IIdentifiedInventorySlot {
 		private ItemStack stack = ItemStack.EMPTY;
 		private Runnable onUpdate = () -> {
 		};
@@ -284,8 +284,7 @@ public class FilterLogicContainerBase<T extends FilterLogic, S extends Slot> {
 			return stack;
 		}
 
-		@Override
-		public boolean isSameInventory(Slot other) {
+				public boolean isSameInventory(Slot other) {
 			return false;
 		}
 

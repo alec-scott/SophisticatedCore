@@ -89,10 +89,10 @@ public class BlockTransformationRecipeControl extends WidgetBase {
 
 	public void moveSlotsToView() {
 		Slot inputSlot = container.getInputSlot();
-		inputSlot.x = x + getResultAreaCenteredX(16) - screen.getGuiLeft();
-		inputSlot.y = y - screen.getGuiTop() + 1;
+		inputSlot.x = x + getResultAreaCenteredX(16) - screen.leftPos;
+		inputSlot.y = y - screen.topPos + 1;
 		Slot outputSlot = container.getOutputSlot();
-		outputSlot.x = x + getResultAreaCenteredX(16) - screen.getGuiLeft();
+		outputSlot.x = x + getResultAreaCenteredX(16) - screen.leftPos;
 		outputSlot.y = inputSlot.y + INPUT_SLOT_HEIGHT + SPACING + LIST_BACKGROUND.getHeight() + SPACING + 4;
 	}
 

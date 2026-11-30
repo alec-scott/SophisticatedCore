@@ -40,6 +40,12 @@ public interface ItemAccess {
       return new StackItemAccess(stack);
    }
 
+   /** NeoForge ItemAccess#getCapability. */
+   @Nullable
+   default <T> T getCapability(net.p3pp3rf1y.sophisticatedcore.port.capabilities.ItemCapability<T, ItemAccess> capability) {
+      return capability.getCapability(this.getResource().toStack(this.getAmount()), this);
+   }
+
    ItemResource getResource();
 
    int getAmount();

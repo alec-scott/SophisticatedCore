@@ -45,7 +45,7 @@ public class JeiStorageGhostIngredientHandler<S extends StorageScreenBase<?>> im
 						targets.add(new Target<>() {
 							@Override
 							public Rect2i getArea() {
-								return new Rect2i(gui.getGuiLeft() + s.x, gui.getGuiTop() + s.y, 17, 17);
+								return new Rect2i(gui.leftPos + s.x, gui.topPos + s.y, 17, 17);
 							}
 
 							@Override
@@ -94,7 +94,7 @@ public class JeiStorageGhostIngredientHandler<S extends StorageScreenBase<?>> im
 				targets.add(new Target<>() {
 					@Override
 					public Rect2i getArea() {
-						return new Rect2i(gui.getGuiLeft() + slot.x, gui.getGuiTop() + slot.y, 17, 17);
+						return new Rect2i(gui.leftPos + slot.x, gui.topPos + slot.y, 17, 17);
 					}
 
 					@Override

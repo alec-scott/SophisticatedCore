@@ -138,8 +138,8 @@ public class AlchemyUpgradeTab extends UpgradeSettingsTab<AlchemyUpgradeContaine
 	protected void moveSlotsToTab() {
 		int slotIndex = 0;
 		for (Slot slot : getContainer().getSlots()) {
-			slot.x = x - screen.getGuiLeft() + 4 + (slotIndex % 2) * (18 + 18);
-			slot.y = y - screen.getGuiTop() + TOP_POS + buttonYOffset + 1 + (slotIndex / 2) * 20;
+			slot.x = x - screen.leftPos + 4 + (slotIndex % 2) * (18 + 18);
+			slot.y = y - screen.topPos + TOP_POS + buttonYOffset + 1 + (slotIndex / 2) * 20;
 			slotIndex++;
 		}
 	}
@@ -149,7 +149,7 @@ public class AlchemyUpgradeTab extends UpgradeSettingsTab<AlchemyUpgradeContaine
 		super.extractBg(guiGraphics, minecraft, mouseX, mouseY);
 		if (getContainer().isOpen()) {
 			for (Slot slot : getContainer().getSlots()) {
-				GuiHelper.renderSlotsBackground(guiGraphics, screen.getGuiLeft() + slot.x - 1, screen.getGuiTop() + slot.y - 1, 1, 1);
+				GuiHelper.renderSlotsBackground(guiGraphics, screen.leftPos + slot.x - 1, screen.topPos + slot.y - 1, 1, 1);
 			}
 		}
 	}

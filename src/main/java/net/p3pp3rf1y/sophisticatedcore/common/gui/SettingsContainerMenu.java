@@ -316,7 +316,7 @@ public abstract class SettingsContainerMenu<S extends IStorageWrapper> extends A
 		}
 
 		@Override
-		public int getSlotIndex() {
+		public int getContainerSlot() {
 			return slotIndex;
 		}
 
@@ -328,9 +328,9 @@ public abstract class SettingsContainerMenu<S extends IStorageWrapper> extends A
 		@Nullable
 		@Override
 		public Identifier getNoItemIcon() {
-			return inaccessibleSlots.contains(getSlotIndex()) && !inaccessibleSlotsWithoutOverlay.contains(getSlotIndex())
+			return inaccessibleSlots.contains(getContainerSlot()) && !inaccessibleSlotsWithoutOverlay.contains(getContainerSlot())
 					? StorageContainerMenuBase.INACCESSIBLE_SLOT_BACKGROUND
-					: emptySlotIcons.getOrDefault(getSlotIndex(), null);
+					: emptySlotIcons.getOrDefault(getContainerSlot(), null);
 		}
 	}
 

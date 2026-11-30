@@ -14,9 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.transaction.Transaction;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.transaction.TransactionContext;
@@ -218,7 +215,8 @@ public class MagnetUpgradeWrapper extends UpgradeWrapperBase<MagnetUpgradeWrappe
 			return true;
 		}
 
-		CompoundTag data = pickedUpEntity.getPersistentData();
+		// Fabric has no entity persistent data (NeoForge getPersistentData), the flags are read from the entity tags (the /tag command) instead
+		Set<String> data = pickedUpEntity.getTags();
 		return entity instanceof Player
 				? data.contains(PREVENT_REMOTE_MOVEMENT)
 				: data.contains(PREVENT_REMOTE_MOVEMENT) && !data.contains(ALLOW_MACHINE_MOVEMENT);
@@ -240,7 +238,7 @@ public class MagnetUpgradeWrapper extends UpgradeWrapperBase<MagnetUpgradeWrappe
 		}
 		itemEntity.setItem(resource.toStack(originalStack.getCount() - pickedUpCount));
 		if (player != null) {
-			EventHooks.fireItemPickupPost(itemEntity, player, originalStack);
+			// PORT NOTE: NeoForge fires ItemEntityPickupEvent.Post here, which has no Fabric equivalent
 			player.awardStat(Stats.ITEM_PICKED_UP.get(item), pickedUpCount);
 		}
 		if (itemEntity.getItem().isEmpty()) {

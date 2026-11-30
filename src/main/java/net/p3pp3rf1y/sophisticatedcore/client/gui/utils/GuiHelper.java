@@ -17,9 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.ClientHooks;
-import net.neoforged.neoforge.client.event.RenderTooltipEvent;
-import net.neoforged.neoforge.common.NeoForge;
+import net.p3pp3rf1y.sophisticatedcore.port.client.ClientHooks;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.controls.ToggleButton;
 import org.jspecify.annotations.Nullable;
@@ -313,14 +311,9 @@ public class GuiHelper {
 		List<Either<FormattedText, TooltipComponent>> elements = textElements.stream()
 				.map((Function<FormattedText, Either<FormattedText, TooltipComponent>>) Either::left).collect(Collectors.toCollection(ArrayList::new));
 
-		var event = new RenderTooltipEvent.GatherComponents(ItemStack.EMPTY, screenWidth, screenHeight, elements, -1);
-		NeoForge.EVENT_BUS.post(event);
-		if (event.isCanceled()) {
-			return List.of();
-		}
-
+		// NeoForge RenderTooltipEvent.GatherComponents has no Fabric equivalent, so it is not fired
 		// text wrapping
-		int tooltipTextWidth = event.getTooltipElements().stream().mapToInt(either -> either.map(font::width, component -> 0)).max().orElse(0);
+		int tooltipTextWidth = elements.stream().mapToInt(either -> either.map(font::width, component -> 0)).max().orElse(0);
 
 		int tooltipX = mouseX + 12;
 		if (tooltipX + tooltipTextWidth + 4 > screenWidth) {
@@ -335,12 +328,8 @@ public class GuiHelper {
 			}
 		}
 
-		if (event.getMaxWidth() > 0 && tooltipTextWidth > event.getMaxWidth()) {
-			tooltipTextWidth = event.getMaxWidth();
-		}
-
-		int tooltipTextWidthF = tooltipTextWidth;
-		return event.getTooltipElements().stream()
+				int tooltipTextWidthF = tooltipTextWidth;
+		return elements.stream()
 				.flatMap(either -> either.map(text -> font.split(text, tooltipTextWidthF).stream().map(ClientTooltipComponent::create),
 						component -> Stream.of(ClientTooltipComponent.create(component))))
 				.toList();

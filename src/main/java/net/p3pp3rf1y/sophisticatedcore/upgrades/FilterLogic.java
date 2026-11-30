@@ -9,7 +9,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.p3pp3rf1y.sophisticatedcore.port.registry.DeferredHolder;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
 import net.p3pp3rf1y.sophisticatedcore.util.FilterItemStackHandler;
 import net.p3pp3rf1y.sophisticatedcore.util.InventoryHelper;
@@ -27,7 +26,7 @@ import java.util.stream.Stream;
 public class FilterLogic {
 	protected final ItemStack upgrade;
 	protected final Consumer<ItemStack> saveHandler;
-	protected final DeferredHolder<DataComponentType<?>, DataComponentType<FilterAttributes>> filterAttributesComponent;
+	protected final DataComponentType<FilterAttributes> filterAttributesComponent;
 	private final int defaultFilterSlotCount;
 	private final Predicate<ItemStack> isItemValid;
 	@Nullable
@@ -40,12 +39,12 @@ public class FilterLogic {
 	private FilterAttributes emptyAttributes = null;
 
 	public FilterLogic(ItemStack upgrade, Consumer<ItemStack> saveHandler, int defaultFilterSlotCount,
-			DeferredHolder<DataComponentType<?>, DataComponentType<FilterAttributes>> filterAttributesComponent) {
+			DataComponentType<FilterAttributes> filterAttributesComponent) {
 		this(upgrade, saveHandler, defaultFilterSlotCount, s -> true, filterAttributesComponent);
 	}
 
 	public FilterLogic(ItemStack upgrade, Consumer<ItemStack> saveHandler, int defaultFilterSlotCount, Predicate<ItemStack> isItemValid,
-			DeferredHolder<DataComponentType<?>, DataComponentType<FilterAttributes>> filterAttributesComponent) {
+			DataComponentType<FilterAttributes> filterAttributesComponent) {
 		this.upgrade = upgrade;
 		this.saveHandler = saveHandler;
 		this.filterAttributesComponent = filterAttributesComponent;
@@ -260,7 +259,7 @@ public class FilterLogic {
 		save();
 	}
 
-	public DeferredHolder<DataComponentType<?>, DataComponentType<FilterAttributes>> getAttributesComponent() {
+	public DataComponentType<FilterAttributes> getAttributesComponent() {
 		return filterAttributesComponent;
 	}
 

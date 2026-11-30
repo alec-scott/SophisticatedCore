@@ -39,7 +39,7 @@ public class CapabilityHelper {
 	}
 
 	public static <T, C> void runOnCapability(Entity entity, EntityCapability<T, C> capability, @Nullable C context, Consumer<T> run) {
-		runOnCapability(run, entity.getCapability(capability, context));
+		runOnCapability(run, capability.getCapability(entity, context));
 	}
 
 	public static <T> void runOnCapability(ItemAccess itemAccess, ItemCapability<T, ItemAccess> capability, Consumer<T> run) {
@@ -77,7 +77,7 @@ public class CapabilityHelper {
 
 	public static <T, C, U> U getFromCapability(Level level, BlockPos pos, @Nullable BlockState state, @Nullable BlockEntity blockEntity,
 			BlockCapability<T, C> capability, @Nullable C context, Function<T, U> get, U defaultValue) {
-		T t = level.getCapability(capability, pos, state, blockEntity, context);
+		T t = capability.getCapability(level, pos, state, blockEntity, context);
 		if (t == null) {
 			return defaultValue;
 		}
@@ -85,7 +85,7 @@ public class CapabilityHelper {
 	}
 
 	public static <T, C, U> U getFromCapability(Entity entity, EntityCapability<T, C> capability, @Nullable C context, Function<T, U> get, U defaultValue) {
-		T t = entity.getCapability(capability, context);
+		T t = capability.getCapability(entity, context);
 		if (t == null) {
 			return defaultValue;
 		}

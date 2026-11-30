@@ -1,6 +1,5 @@
 package net.p3pp3rf1y.sophisticatedcore.compat;
 
-import net.neoforged.bus.api.IEventBus;
 import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 
 import java.util.ArrayList;

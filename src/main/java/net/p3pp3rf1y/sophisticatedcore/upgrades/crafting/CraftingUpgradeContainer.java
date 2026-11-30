@@ -70,7 +70,6 @@ public class CraftingUpgradeContainer extends UpgradeContainerBase<CraftingUpgra
 
 				ItemStack remainingStack = getItem();
 				checkTakeAchievements(stack);
-				net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(thePlayer);
 				List<ItemStack> remainingItems;
 				if (lastRecipe != null && lastRecipe.value().matches(craftMatrix.asCraftInput(), player.level())) {
 					remainingItems = lastRecipe.value().getRemainingItems(craftMatrix.asCraftInput());
@@ -78,7 +77,6 @@ public class CraftingUpgradeContainer extends UpgradeContainerBase<CraftingUpgra
 					remainingItems = NonNullList.withSize(craftMatrix.getContainerSize(), ItemStack.EMPTY);
 				}
 
-				net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(null);
 				CraftingInput.Positioned craftingInput = craftMatrix.asPositionedCraftInput();
 				int remaininItemsIndex = 0;
 				for (int row = craftingInput.top(); row < craftingInput.top() + craftingInput.input().height(); row++) {

@@ -3,7 +3,6 @@ package net.p3pp3rf1y.sophisticatedcore.compat.trashslot;
 import net.blay09.mods.trashslot.api.event.RegisterTrashSlotContainerLayoutsEvent;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.p3pp3rf1y.sophisticatedcore.compat.ICompat;

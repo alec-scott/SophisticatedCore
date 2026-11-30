@@ -65,8 +65,8 @@ public class TankInventoryControl extends UpgradeInventoryControlBase {
 
 	@Override
 	public boolean handleMouseReleased(MouseButtonEvent event) {
-		if (event.x() < screen.getGuiLeft() + getTankLeft() || event.x() >= screen.getGuiLeft() + getTankLeft() + 18 || event.y() < screen.getGuiTop() + pos.y()
-				|| event.y() >= screen.getGuiTop() + pos.y() + height) {
+		if (event.x() < screen.leftPos + getTankLeft() || event.x() >= screen.leftPos + getTankLeft() + 18 || event.y() < screen.topPos + pos.y()
+				|| event.y() >= screen.topPos + pos.y() + height) {
 			return false;
 		}
 
@@ -93,8 +93,8 @@ public class TankInventoryControl extends UpgradeInventoryControlBase {
 			contents = FluidStack.EMPTY;
 		}
 
-		int screenX = screen.getGuiLeft() + pos.x() + 10;
-		int screenY = screen.getGuiTop() + pos.y() + 1;
+		int screenX = screen.leftPos + pos.x() + 10;
+		int screenY = screen.topPos + pos.y() + 1;
 		if (mouseX >= screenX && mouseX < screenX + 16 && mouseY >= screenY && mouseY < screenY + height - 2) {
 			List<Component> tooltip = new ArrayList<>();
 			if (!contents.isEmpty()) {

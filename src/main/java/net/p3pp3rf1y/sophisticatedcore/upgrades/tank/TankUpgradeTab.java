@@ -36,10 +36,10 @@ public class TankUpgradeTab extends UpgradeSettingsTab<TankUpgradeContainer> {
 	@Override
 	protected void moveSlotsToTab() {
 		List<Slot> slots = getContainer().getSlots();
-		positionSlot(slots.get(TankUpgradeWrapper.INPUT_SLOT), screen.getGuiLeft(), screen.getGuiTop(), 4, 0);
-		positionSlot(slots.get(TankUpgradeWrapper.OUTPUT_SLOT), screen.getGuiLeft(), screen.getGuiTop(), 25, 0);
-		positionSlot(slots.get(TankUpgradeWrapper.INPUT_RESULT_SLOT), screen.getGuiLeft(), screen.getGuiTop(), 4, 32);
-		positionSlot(slots.get(TankUpgradeWrapper.OUTPUT_RESULT_SLOT), screen.getGuiLeft(), screen.getGuiTop(), 25, 32);
+		positionSlot(slots.get(TankUpgradeWrapper.INPUT_SLOT), screen.leftPos, screen.topPos, 4, 0);
+		positionSlot(slots.get(TankUpgradeWrapper.OUTPUT_SLOT), screen.leftPos, screen.topPos, 25, 0);
+		positionSlot(slots.get(TankUpgradeWrapper.INPUT_RESULT_SLOT), screen.leftPos, screen.topPos, 4, 32);
+		positionSlot(slots.get(TankUpgradeWrapper.OUTPUT_RESULT_SLOT), screen.leftPos, screen.topPos, 25, 32);
 	}
 
 	private void positionSlot(Slot slot, int screenGuiLeft, int screenGuiTop, int xOffset, int yOffset) {

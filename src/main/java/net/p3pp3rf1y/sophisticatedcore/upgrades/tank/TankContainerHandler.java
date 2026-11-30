@@ -151,7 +151,7 @@ public abstract class TankContainerHandler {
 	}
 
 	private Optional<ResourceHandler<FluidResource>> getFluidHandler(ItemStack stack, ItemAccess itemAccess) {
-		ResourceHandler<FluidResource> result = stack.getCapability(Capabilities.Fluid.ITEM, itemAccess);
+		ResourceHandler<FluidResource> result = Capabilities.Fluid.ITEM.getCapability(stack, itemAccess);
 		return result != null ? Optional.of(result) : getCustomFluidHandler(stack, itemAccess);
 	}
 
