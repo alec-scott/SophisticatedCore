@@ -5,8 +5,11 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.CombinedResourceHandler;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.ResourceHandler;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.access.ItemAccess;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.energy.EnergyHandler;
@@ -19,6 +22,7 @@ import net.p3pp3rf1y.sophisticatedcore.port.transfer.fabric.FluidHandlerStorage;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.fabric.ItemHandlerStorage;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.fluid.FluidResource;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.ItemResource;
+import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.LivingEntityEquipmentWrapper;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.PlayerInventoryWrapper;
 import net.p3pp3rf1y.sophisticatedcore.port.transfer.item.VanillaContainerWrapper;
 import org.jetbrains.annotations.Nullable;
@@ -45,15 +49,18 @@ public final class Capabilities {
 				return PlayerInventoryWrapper.of(player);
 			}
 
-			if (entity instanceof AbstractVillager villager) {
-				return VanillaContainerWrapper.of(villager.getInventory());
-			}
-
 			if (entity instanceof Container container) {
 				return VanillaContainerWrapper.of(container);
 			}
 
-			// PORT TODO: NeoForge also exposes horse inventories and the equipment slots of any LivingEntity here
+			// same as NeoForge CapabilityHooks: horses expose their inventory, any other living entity its hands and armor slots
+			if (entity instanceof AbstractHorse horse) {
+				return VanillaContainerWrapper.of(horse.inventory);
+			}
+			if (entity instanceof LivingEntity livingEntity) {
+				return new CombinedResourceHandler<>(LivingEntityEquipmentWrapper.of(livingEntity, EquipmentSlot.Type.HAND),
+						LivingEntityEquipmentWrapper.of(livingEntity, EquipmentSlot.Type.HUMANOID_ARMOR));
+			}
 			return null;
 		}
 	}
