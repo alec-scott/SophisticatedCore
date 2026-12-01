@@ -31,5 +31,11 @@ public class ModRecipes {
 
 	public static void register() {
 		ResourceConditions.register(ItemEnabledCondition.TYPE);
+		// Fabric only sends recipes of opted-in serializers to clients, and indexes them when the recipe map is built, so the opt-in happens at init
+		// (RecipeHelper#markRecipesForSync on server start is too late for the first recipe load)
+		net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(UpgradeNextTierRecipe.SERIALIZER);
+		net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(UpgradeClearRecipe.SERIALIZER);
+		net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(EnderLinkerEndpointRecipe.SERIALIZER);
+		net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization.synchronizeRecipeSerializer(EnderLinkerClearRecipe.SERIALIZER);
 	}
 }

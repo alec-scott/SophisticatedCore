@@ -11,6 +11,29 @@ public final class Transaction implements AutoCloseable, TransactionContext {
       this.inner = inner;
    }
 
+   private static final ThreadLocal<java.util.ArrayDeque<Runnable>> AFTER_ROOT_CLOSE = ThreadLocal.withInitial(java.util.ArrayDeque::new);
+
+   /**
+    * Runs the action once no transaction is open on this thread. NeoForge lets root commit callbacks open a new root transaction; Fabric forbids
+    * opening one while the outer transaction is still closing (its final commit callbacks run then), so such actions wait until it has closed.
+    * Queued actions run when a transaction of this layer closes, or at the end of the server / client tick for transactions opened elsewhere.
+    */
+   public static void runAfterRootClose(Runnable action) {
+      if (net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.getLifecycle() == net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.Lifecycle.NONE) {
+         action.run();
+      } else {
+         AFTER_ROOT_CLOSE.get().add(action);
+      }
+   }
+
+   /** Runs the queued actions of runAfterRootClose if no transaction is open on this thread. */
+   public static void runQueuedAfterRootClose() {
+      java.util.ArrayDeque<Runnable> queue = AFTER_ROOT_CLOSE.get();
+      while (!queue.isEmpty() && net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.getLifecycle() == net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.Lifecycle.NONE) {
+         queue.poll().run();
+      }
+   }
+
    public static Transaction openRoot() {
       return new Transaction(net.fabricmc.fabric.api.transfer.v1.transaction.Transaction.openOuter());
    }
@@ -27,6 +50,7 @@ public final class Transaction implements AutoCloseable, TransactionContext {
       if (this.open) {
          this.open = false;
          this.inner.commit();
+         runQueuedAfterRootClose();
       }
    }
 
@@ -35,6 +59,7 @@ public final class Transaction implements AutoCloseable, TransactionContext {
       if (this.open) {
          this.open = false;
          this.inner.close();
+         runQueuedAfterRootClose();
       }
    }
 

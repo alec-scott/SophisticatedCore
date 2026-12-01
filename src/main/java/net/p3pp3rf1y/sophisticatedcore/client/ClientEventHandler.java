@@ -97,6 +97,7 @@ public class ClientEventHandler {
 		ItemTooltipCallback.EVENT.register(ClientEventHandler::onItemTooltip);
 		LevelRenderEvents.COLLECT_SUBMITS.register(ClientEventHandler::submitCustomGeometry);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> onTickEnd());
+		ClientTickEvents.END_CLIENT_TICK.register(client -> net.p3pp3rf1y.sophisticatedcore.port.transfer.transaction.Transaction.runQueuedAfterRootClose());
 	}
 
 	private static void registerConditionalItemModelProperties() {

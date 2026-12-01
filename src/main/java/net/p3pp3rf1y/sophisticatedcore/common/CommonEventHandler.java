@@ -37,6 +37,7 @@ public class CommonEventHandler {
 		ModPayloads.registerPayloads();
 
 		ServerTickEvents.END_SERVER_TICK.register(CommonEventHandler::onTickEnd);
+		ServerTickEvents.END_SERVER_TICK.register(server -> net.p3pp3rf1y.sophisticatedcore.port.transfer.transaction.Transaction.runQueuedAfterRootClose());
 		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> RecipeHelper.onDataPackSync());
 		ServerLifecycleEvents.SERVER_STARTED.register(RecipeHelper::markRecipesForSync);
 		ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> RecipeHelper.markRecipesForSync(server));
